@@ -83,7 +83,7 @@ Jalankan pemeriksaan proyek:
 pytest
 ```
 
-Nilai prediksi pada test split dengan SacreBLEU dan WER (jiwer), serta tinjau sampel secara manual untuk akurasi makna, ejaan, dan kelancaran. Catat hasil model dasar dan model fine-tuned secara terpisah.
+Evaluasi prediksi pada `test.jsonl` menggunakan ChrF++ melalui `sacrebleu`, serta WER dan CER melalui `jiwer`. Tinjau sampel secara manual untuk akurasi makna, ejaan, dan kelancaran. Catat hasil model dasar dan model fine-tuned secara terpisah.
 
 ### 5. Troubleshooting
 

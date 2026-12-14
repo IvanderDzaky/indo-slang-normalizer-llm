@@ -33,11 +33,11 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 **File fokus:** `data/scripts/prepare_dataset.py`, `data/processed/` (`train.jsonl`, `val.jsonl`, `test.jsonl`), dan eksekusi `notebooks/finetune_qwen25_qlora.ipynb`.
 
 - [ ] Unduh korpus `ir-nlp-csui`.
-- [ ] Tambahkan data augmentasi slang modern.
+- [ ] Perbanyak data slang modern di `data/raw/modern_slang_seed.jsonl` hingga target 300–500 pasang kalimat.
 - [ ] Bersihkan dan format data JSONL sesuai skema di `tests/test_prompt_and_model.py`.
 - [ ] Latih model QLoRA di Google Colab.
-- [ ] Simpan grafik training loss dan validation loss.
-- [ ] Ekspor model ke `.gguf` dengan quantization `Q4_K_M`.
+- [ ] Simpan grafik training loss dan validation loss sebagai `loss_curve.png`.
+- [ ] Ekspor model dengan quantization `Q4_K_M` sebagai `qwen2.5-gaul-ft.Q4_K_M.gguf`, lalu unggah ke Google Drive tim.
 
 ### Silmi Sila Nia Uma (103012430070) — Documentation & Evaluation Engineer
 
@@ -55,9 +55,11 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 - [ ] Impor file `.gguf` ke Ollama lokal:
 
   ```bash
+  ollama pull qwen2.5:1.5b
   ollama create qwen2.5-gaul-ft -f deployment/Modelfile
   ```
 
+- [ ] Pastikan file model fine-tuned tersedia di `deployment/qwen2.5-gaul-ft.Q4_K_M.gguf` sebelum membuat model Ollama.
 - [ ] Pastikan perbandingan side-by-side di Gradio berjalan lancar untuk `qwen2.5:1.5b` dan `qwen2.5-gaul-ft`.
 - [ ] Dokumentasikan troubleshooting instalasi lokal.
 

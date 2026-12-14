@@ -2,6 +2,7 @@ pyyaml
 pytest
 ollama
 gradio
+requests
 pandas
 sacrebleu
 jiwer
