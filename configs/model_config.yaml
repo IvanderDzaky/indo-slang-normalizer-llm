@@ -1,0 +1,20 @@
+base_model: "Qwen/Qwen2.5-1.5B-Instruct"
+ollama_model_name: "qwen2.5-gaul-ft"
+prompt:
+  system: "Kamu adalah asisten normalisasi bahasa Indonesia. Ubah kalimat bahasa gaul, singkatan, atau bahasa tidak baku menjadi kalimat bahasa Indonesia yang baku dan sesuai EYD tanpa mengubah makna aslinya. Berikan hanya hasil kalimat bakunya."
+lora:
+  r: 16
+  lora_alpha: 16
+  lora_dropout: 0
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+generation:
+  temperature: 0.1
+  top_p: 0.9
+  max_new_tokens: 128

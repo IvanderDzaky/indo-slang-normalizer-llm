@@ -1,0 +1,9 @@
+pyyaml
+pytest
+ollama
+gradio
+pandas
+sacrebleu
+jiwer
+matplotlib
+datasets

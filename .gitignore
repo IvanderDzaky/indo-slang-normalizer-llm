@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+*.gguf
+*.bin
+*.safetensors
+outputs/
+lora_model/
+data/raw/*
+!data/raw/.gitkeep
