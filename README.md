@@ -1,5 +1,7 @@
 # Normalisasi Bahasa Gaul ke Bahasa Indonesia Baku
 
+[Panduan Alur Kerja Tim (WORKFLOW.md)](docs/WORKFLOW.md)
+
 Proyek ini membangun model lokal untuk mengubah bahasa gaul, singkatan, dan kalimat tidak baku menjadi bahasa Indonesia baku sesuai EYD tanpa mengubah makna. Model menggunakan Qwen 2.5 1.5B Instruct, fine-tuning QLoRA, konversi GGUF, Ollama, dan antarmuka Gradio.
 
 ## Pembagian Tugas Tim

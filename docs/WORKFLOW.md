@@ -1,0 +1,71 @@
+# Panduan Alur Kerja Tim
+
+Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota mengerjakan branch sesuai peran, membuka Pull Request (PR), lalu meminta tinjauan sebelum perubahan digabung ke `main`.
+
+## Aturan Kolaborasi Git
+
+- Jangan push langsung ke branch `main`.
+- Gunakan branch sesuai peran:
+  - Ivander: `feat/model-architecture`
+  - Ragil: `feat/dataset-training`
+  - Silmi: `docs/evaluation-report`
+  - Anggota 4: `feat/deployment-ui`
+- Sebelum membuat PR, sinkronkan branch dengan `main`:
+
+  ```bash
+  git pull origin main
+  ```
+
+- Buat PR dengan ringkasan perubahan, bukti pengujian atau hasil kerja yang relevan, dan catatan jika ada pekerjaan lanjutan.
+
+## Panduan & Checklist per Anggota
+
+### Ivander Dzaky Khairullah (103012300174) — Prompt Engineer & Model Architect
+
+**File fokus:** `configs/model_config.yaml`, `tests/test_prompt_and_model.py`, dan konfigurasi LoRA di `notebooks/finetune_qwen25_qlora.ipynb`.
+
+- [ ] Jaga konsistensi system prompt dan template ChatML Qwen 2.5.
+- [ ] Tentukan hyperparameter LoRA dan pastikan selaras dengan konfigurasi proyek.
+- [ ] Jalankan `python -m pytest`; pastikan seluruh unit test lolos.
+
+### Muhammad Ragil (103012300015) — Data Pipeline & Training Engineer
+
+**File fokus:** `data/scripts/prepare_dataset.py`, `data/processed/` (`train.jsonl`, `val.jsonl`, `test.jsonl`), dan eksekusi `notebooks/finetune_qwen25_qlora.ipynb`.
+
+- [ ] Unduh korpus `ir-nlp-csui`.
+- [ ] Tambahkan data augmentasi slang modern.
+- [ ] Bersihkan dan format data JSONL sesuai skema di `tests/test_prompt_and_model.py`.
+- [ ] Latih model QLoRA di Google Colab.
+- [ ] Simpan grafik training loss dan validation loss.
+- [ ] Ekspor model ke `.gguf` dengan quantization `Q4_K_M`.
+
+### Silmi Sila Nia Uma (103012430070) — Documentation & Evaluation Engineer
+
+**File fokus:** `docs/evaluation_report.md`, `docs/assets/`, dan `README.md`.
+
+- [ ] Hitung metrik ChrF++ dan WER/CER pada `test.jsonl`, sebelum dan sesudah fine-tuning.
+- [ ] Buat tabel perbandingan kualitatif yang mencakup singkatan klasik dan slang modern.
+- [ ] Kumpulkan screenshot Colab, Ollama, dan Gradio ke `docs/assets/`.
+- [ ] Susun laporan tutorial step-by-step di `README.md`.
+
+### Anggota 4 ([Nama & NIM menyusul]) — Deployment & UI Engineer
+
+**File fokus:** `deployment/Modelfile` dan `deployment/app.py`.
+
+- [ ] Impor file `.gguf` ke Ollama lokal:
+
+  ```bash
+  ollama create qwen2.5-gaul-ft -f deployment/Modelfile
+  ```
+
+- [ ] Pastikan perbandingan side-by-side di Gradio berjalan lancar untuk `qwen2.5:1.5b` dan `qwen2.5-gaul-ft`.
+- [ ] Dokumentasikan troubleshooting instalasi lokal.
+
+## Alur Serah Terima (Hand-off) Antar-Tahap
+
+1. **Tahap 1 — Ivander:** konfigurasi model dan unit test siap.
+2. **Tahap 2 — Ragil:** dataset JSONL tervalidasi dan model GGUF selesai dilatih.
+3. **Tahap 3 — Anggota 4:** model Ollama dan UI Gradio berjalan lokal.
+4. **Tahap 4 — Silmi:** metrik evaluasi dan screenshot terkumpul; tutorial `README.md` difinalisasi.
+
+Serahkan keluaran tahap berikutnya melalui PR atau tautan artefak yang dapat diakses tim. Sertakan instruksi menjalankan dan catatan kendala agar tahap penerima dapat memverifikasi hasil.
