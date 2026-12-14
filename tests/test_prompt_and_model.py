@@ -6,6 +6,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "configs" / "model_config.yaml"
+SEED_PATH = ROOT / "data" / "raw" / "modern_slang_seed.jsonl"
+PROCESSED_DIR = ROOT / "data" / "processed"
 
 
 def load_config():
@@ -73,3 +75,25 @@ def test_chat_prompt_uses_configured_system():
     messages = format_chat_prompt("  gw gbs ikut kls bsk  ")
     assert messages[0]["content"] == load_config()["prompt"]["system"]
     assert messages[1] == {"role": "user", "content": "gw gbs ikut kls bsk"}
+
+
+def test_modern_slang_seed_pairs_are_valid():
+    rows = [json.loads(line) for line in SEED_PATH.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) >= 40
+    assert all(
+        isinstance(row, dict)
+        and set(row) == {"informal", "formal"}
+        and all(isinstance(row[key], str) and len(row[key].split()) >= 2 for key in row)
+        for row in rows
+    )
+    assert {"informal": "gw gbs ikut kls bsk", "formal": "Saya tidak bisa mengikuti kelas besok."} in rows
+
+
+def test_generated_splits_follow_chatml_schema():
+    for split in ("train", "val", "test"):
+        path = PROCESSED_DIR / f"{split}.jsonl"
+        assert path.is_file(), f"Jalankan python data/scripts/prepare_dataset.py terlebih dahulu"
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        assert rows
+        assert all(validate_dataset_record(row) for row in rows)
+        assert all(row["messages"][0]["content"] == load_config()["prompt"]["system"] for row in rows)
