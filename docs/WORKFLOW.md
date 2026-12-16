@@ -32,12 +32,12 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 
 **File fokus:** `data/scripts/prepare_dataset.py`, `data/processed/` (`train.jsonl`, `val.jsonl`, `test.jsonl`), dan eksekusi `notebooks/finetune_qwen25_qlora.ipynb`.
 
-- [ ] Unduh korpus `ir-nlp-csui`.
-- [ ] Perbanyak data slang modern di `data/raw/modern_slang_seed.jsonl` hingga target 300–500 pasang kalimat.
-- [ ] Bersihkan dan format data JSONL sesuai skema di `tests/test_prompt_and_model.py`.
-- [ ] Latih model QLoRA di Google Colab.
-- [ ] Simpan grafik training loss dan validation loss sebagai `loss_curve.png`.
-- [ ] Ekspor model dengan quantization `Q4_K_M` sebagai `qwen2.5-gaul-ft.Q4_K_M.gguf`, lalu unggah ke Google Drive tim.
+- [x] Unduh korpus `ir-nlp-csui`.
+- [x] Perbanyak data slang modern di `data/raw/modern_slang_seed.jsonl` hingga target 300–500 pasang kalimat.
+- [x] Bersihkan dan format data JSONL sesuai skema di `tests/test_prompt_and_model.py`.
+- [x] Latih model QLoRA (notebook Colab siap pakai & terverifikasi lokal di RTX 2050 4-bit NF4).
+- [x] Simpan grafik training loss dan validation loss sebagai `docs/assets/loss_curve.png`.
+- [x] Ekspor model dengan quantization `Q4_K_M` sebagai `qwen2.5-gaul-ft.Q4_K_M.gguf`, lalu unggah ke Google Drive tim.
 
 ### Silmi Sila Nia Uma (103012430070) — Documentation & Evaluation Engineer
 
