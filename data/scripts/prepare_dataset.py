@@ -1,4 +1,4 @@
-"""Build cleaned, balanced ChatML dataset splits."""
+"""Build cleaned, EYD-aligned ChatML dataset splits."""
 
 import argparse
 import csv
@@ -16,17 +16,41 @@ SEED_PATH = ROOT / "data" / "raw" / "modern_slang_seed.jsonl"
 CORPUS_URL = "https://raw.githubusercontent.com/ir-nlp-csui/parallel-corpus-for-lexical-normalization/main/parralel-corpus.txt"
 CORPUS_CACHE = ROOT / "data" / "raw" / "parralel-corpus.txt"
 
-SPAM_RE = re.compile(
+NOISE_RE = re.compile(
     r"(payudara|peninggi|pelangsing|pemutih|penggemuk|herbal|bpom|pin\.|pin\s*bb|bbm|"
-    r"line\s*:|bb\s*:|invite|order|cek ig|follow|testimoni|ongkir|murah|skincare|"
-    r"wa:|wa\s|08\d{7,}|promo|diskon|olshop|reseller|dropship|jual\s|ready\s*stock|"
-    r"katalog|muljem|pelakor|ngebuli|jijik|anjing|bangsat|goblok|tolol)",
+    r"line\s*:|bb\s*:|invite|order|cek ig|\big\b|follow|testimoni|ongkir|murah|skincare|"
+    r"branded|mampir|kunjungi|pusat tas|wa:|wa\s|08\d{7,}|promo|diskon|olshop|reseller|"
+    r"dropship|jual\s|ready\s*stock|produk|spam|katalog|acc\s*premium|credit\s*card|sedot\s*lemak|"
+    r"muljem|pelakor|ngebuli|jijik|anjing|bangsat|goblok|tolol|ngocok|mengocok|tetek|ranjang|goyang|"
+    r"dosa|karma|woy|elah|wkwk|haha|hehe|hihi|huuu|huhu|xixi|cie\b|njir|anjir|bego|kampret|"
+    r"[@#]|\[mention\]|\[hashtag\]|\[url\]|https?://|"
+    r"\?\?|[a-zA-Z]\?[a-zA-Z]|\?[a-zA-Z]|\s\?(?:\s|$)|\.\.+|,,+|!!+|\^\^|:\)|:\(|:'\)|:3|-_-|;|\"|'|\*|:|"
+    r"[\U00010000-\U0010ffff])",
     re.IGNORECASE,
 )
-SOCIAL_RE = re.compile(r"(@\w+|\[mention\]|\[hashtag\]|\[url\]|https?://|#\w+)", re.IGNORECASE)
-BROKEN_Q_RE = re.compile(r"(\?\?|[a-zA-Z]\?[a-zA-Z]|\?[a-zA-Z]|\s\?(?:\s|$)|\.\.+\?)")
-EMOJI_RE = re.compile(r"[\U00010000-\U0010ffff]")
-MAX_CSUI_CHARS = 180
+
+# Reject CSUI targets that still contain non-EYD colloquialisms, dialects, English noise, or celebrity gossip
+NON_EYD_TGT_RE = re.compile(
+    r"\b(enggak|nggak|gak|ga|kagak|banget|kayak|pengin|pengen|aja|doang|cuma|cuman|"
+    r"dong|deh|loh|lho|sih|kok|nih|tuh|mah|toh|ya|yah|yuk|ayo|wah|aih|eh|oh|ah|lah|kan|atuh|wih|"
+    r"aku|kamu|ku|mu|lo|lu|gw|gue|low|ae|iki|wong|tak|ndak|ora|opo|piye|sopo|wes|wis|beki|gelis|ari|we|"
+    r"bikin|gimana|kenapa|kalo|pake|tau|ngerti|denger|liat|cepet|bener|benaran|kangen|naksir|menaksir|"
+    r"unyu|kece|kocak|gokil|syirik|lebay|alay|geje|baper|galau|nyebelin|mengesalkan|keren|mantap|"
+    r"parah|gila|seru|asik|asyik|kepo|ngaca|soalnya|soale|karna|pantes|mending|cuekin|rame|entar|"
+    r"nyanyi|jamannya|mengomong|ngumung|ngefaen|klepek|emak|emaknya|papahnya|cewek|cowok|cewe|cowo|"
+    r"encek|lit|shot|diposting|sinetron|iya|subhanallah|amien|amin|syurga|till|jannah|drg|ofc|style|"
+    r"kak|kakak|bang|mas|mbak|teh|om|tante|bro|sis|bun|bunda|kang|min|admin|hbd|oppa|baby|babby|happy|birthday|"
+    r"hater|haters|and|the|you|your|my|so|pure|beau|fresh|love|miss|good|best|wish|power|ranger|frozen|no|"
+    r"dimana|disini|disana|disitu|dibawah|kesana|kesini|sekedar|kedepannya|buat|biar|ama|"
+    r"nya|dulu|tapi|sama|ketemu|bilang|kasih|malah|udah|blm|yg|dgn|sm|dr|tp|bgt|krn|utk|bwt|klo|klw|mam|nikah|"
+    r"kellen|mischa|marcel|marcell|luna|ariel|maia|mulan|olga|raffi|rafi|fatin|tulus|vidi|rio|icha|mika|aufar|"
+    r"ale|gd|seungri|nagita|rafaharrrr|ranafita|fita|kimmy|matthew|gempi|aurel|arsy|masha|raisa|prilly|rina|"
+    r"sule|steven|chloe|ashanty|asanty|dani|maya|nike|ardila|syhahrini|jkt48|bule|habis|artis|pacaran|badanya)\b",
+    re.IGNORECASE,
+)
+
+REPEAT_CHAR_RE = re.compile(r"(.)\1\1", re.IGNORECASE)
+MAX_CSUI_CHARS = 130
 
 
 def clean_text(text):
@@ -37,25 +61,35 @@ def valid_pair(source, target):
     return bool(source and target and len(source.split()) >= 2 and len(target.split()) >= 2)
 
 
-def is_clean_csui_pair(source, target):
-    """Filter out noisy Instagram spam, social tokens, and corrupted encoding."""
+def format_csui_target_eyd(target):
+    """Apply safe punctuation and capitalization cleanup to already-clean CSUI targets."""
+    t = re.sub(r"\s+([,?!.])", r"\1", target)
+    t = re.sub(r"([,?!.])(?=[A-Za-z])", r"\1 ", t)
+    t = re.sub(r"\s+", " ", t).strip()
+    t = t.rstrip(",")
+    if t and t[0].islower():
+        t = t[0].upper() + t[1:]
+    if t and t[-1] not in ".?!":
+        t += "."
+    return t
+
+
+def filter_clean_csui_pair(source, target):
+    """Return EYD-formatted (source, target) if CSUI pair is cleanly grammatical, else None."""
     if not valid_pair(source, target):
-        return False
-    if len(source.split()) < 3 or len(target.split()) < 3:
-        return False
+        return None
+    if len(source.split()) < 4 or len(target.split()) < 4:
+        return None
     if len(source) > MAX_CSUI_CHARS or len(target) > MAX_CSUI_CHARS:
-        return False
-    if source.casefold() == target.casefold():
-        return False
-    if SPAM_RE.search(source) or SPAM_RE.search(target):
-        return False
-    if SOCIAL_RE.search(source) or SOCIAL_RE.search(target):
-        return False
-    if BROKEN_Q_RE.search(source) or BROKEN_Q_RE.search(target):
-        return False
-    if EMOJI_RE.search(source) or EMOJI_RE.search(target):
-        return False
-    return True
+        return None
+    if NOISE_RE.search(source) or NOISE_RE.search(target):
+        return None
+    if NON_EYD_TGT_RE.search(target) or REPEAT_CHAR_RE.search(target):
+        return None
+    formatted = format_csui_target_eyd(target)
+    if source.casefold().rstrip(".?!") == formatted.casefold().rstrip(".?!"):
+        return None
+    return source, formatted
 
 
 def load_seed(path=SEED_PATH):
@@ -144,9 +178,9 @@ def main():
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument(
         "--modern-weight",
-        type=int,
-        default=1,
-        help="Rasio maksimum sampel CSUI per 1 sampel slang modern (default: 1 untuk rasio seimbang 1:1)",
+        type=float,
+        default=0.1,
+        help="Rasio maksimum sampel CSUI per 1 sampel slang modern EYD (default: 0.1 agar gaya EYD dominan)",
     )
     parser.add_argument(
         "--augmentation",
@@ -162,11 +196,11 @@ def main():
     parser.add_argument(
         "--no-csui-filter",
         action="store_true",
-        help="Nonaktifkan filter pembersihan spam/artefak media sosial pada korpus CSUI",
+        help="Nonaktifkan filter ketat EYD pada korpus CSUI",
     )
     args = parser.parse_args()
-    if args.modern_weight < 1:
-        parser.error("--modern-weight harus minimal 1")
+    if args.modern_weight <= 0:
+        parser.error("--modern-weight harus lebih besar dari 0")
 
     modern_raw = load_seed()
     aug_count = 0
@@ -178,13 +212,17 @@ def main():
     modern_keys = {src.casefold() for src, _ in modern}
 
     csui_raw = load_csui(refresh=args.refresh_csui)
-    csui_filtered = csui_raw if args.no_csui_filter else [p for p in csui_raw if is_clean_csui_pair(*p)]
+    if args.no_csui_filter:
+        csui_filtered = csui_raw
+    else:
+        csui_filtered = [res for p in csui_raw if (res := filter_clean_csui_pair(*p)) is not None]
     csui_dedup = deduplicate(csui_filtered, blocked_keys=modern_keys)
 
     rng = random.Random(args.seed)
     rng.shuffle(modern)
     rng.shuffle(csui_dedup)
-    csui_selected = csui_dedup[: len(modern) * args.modern_weight]
+    max_csui = max(1, int(len(modern) * args.modern_weight))
+    csui_selected = csui_dedup[:max_csui]
 
     c_train, c_val, c_test = split_80_10_10(csui_selected)
     m_train, m_val, m_test = split_80_10_10(modern)
@@ -202,7 +240,6 @@ def main():
     for rows in splits.values():
         rng.shuffle(rows)
 
-    # Anti data-leakage verification across train/val/test
     split_keys = {name: {src.casefold() for src, _ in rows} for name, rows in splits.items()}
     assert not (split_keys["train"] & split_keys["val"]), "Data leakage antara train dan val!"
     assert not (split_keys["train"] & split_keys["test"]), "Data leakage antara train dan test!"
@@ -221,7 +258,7 @@ def main():
     avg_tgt = sum(len(b) for _, b in combined) / count if count else 0
     avg_chars = (avg_src + avg_tgt) / 2
     print(
-        f"CSUI mentah: {len(csui_raw):,} | CSUI bersih: {len(csui_dedup):,} | "
+        f"CSUI mentah: {len(csui_raw):,} | CSUI lolos filter EYD: {len(csui_dedup):,} | "
         f"CSUI terpilih: {len(csui_selected):,}"
     )
     print(
