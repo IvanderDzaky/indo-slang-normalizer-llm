@@ -12,7 +12,7 @@ Proyek NLP lokal untuk menormalisasi kalimat bahasa gaul, singkatan chat, slang 
 > - Panduan kolaborasi branch, checklist tiap peran, dan alur serah terima tim: [docs/WORKFLOW.md](docs/WORKFLOW.md)
 > - Laporan evaluasi kuantitatif & kualitatif lengkap: [docs/evaluation_report.md](docs/evaluation_report.md)
 > - Laporan akhir resmi PDF (LaTeX/MiKTeX): [laporan/Laporan PDF](laporan/Laporan-tugas-generative-ai-fine-tuning-qwen-2-5-1-5b-dengan-qlora-4-bit-untuk-normalisasi-bahasa-gaul-ke-bahasa-indonesia-baku-sesuai-eyd.pdf) (sumber: [`laporan/main.tex`](laporan/main.tex))
-> - Deck presentasi akademik 16:9 (12 menit, HTML + PDF): [presentasi/Presentasi PDF](presentasi/Presentasi-Normalisasi-Bahasa-Gaul-Qwen25-QLoRA.pdf) (interaktif: [`presentasi/index.html`](presentasi/index.html))
+> - Deck presentasi akademik 16:9 (12 menit, HTML + PDF): [presentasi/Presentasi PDF](presentasi/Presentasi-Normalisasi-Bahasa-Gaul-Qwen25-QLoRA.pdf) (interaktif: [`presentasi/index.html`](presentasi/index.html) · naskah merata 4 pembicara: [`presentasi/script-presentasi.html`](presentasi/script-presentasi.html))
 > - Panduan instalasi lokal & troubleshooting Ollama/Gradio: [deployment/TROUBLESHOOTING.md](deployment/TROUBLESHOOTING.md)
 
 ## Daftar Isi
@@ -74,6 +74,7 @@ notebooks/
 presentasi/
   upgrade-plan.md                 Rencana praproduksi editorial, design tokens, dan storyboard 12 menit
   index.html                      Deck presentasi akademik 16:9 interaktif (keyboard + catatan pembicara)
+  script-presentasi.html          Naskah bicara presentasi 12 menit terbagi merata (4 pembicara × 3 slide) + timer
   Presentasi-...-QLoRA.pdf        Deck presentasi PDF 16:9 (12 slide, terverifikasi Visual QA 100%)
   assets/                         Logo resmi Tel-U, grafik 300 DPI, diagram SVG, ikon Lucide, dan screenshot
 tests/
