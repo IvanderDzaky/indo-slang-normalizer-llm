@@ -55,3 +55,43 @@ Dokumen ini merangkum langkah instalasi lokal **Ollama + Gradio** dan solusi ken
 ### F. Respon lambat saat pertama kali klik *Normalisasi*
 - **Penyebab:** Ollama perlu memuat bobot `qwen2.5:1.5b` dan `qwen2.5-gaul-ft` ke VRAM/RAM pada panggilan pertama (*cold load*).
 - **Solusi:** Panggilan kedua dan seterusnya biasanya selesai dalam 1–3 detik. Pada GPU 4 GB VRAM, Ollama akan otomatis mengelola *offloading* dengan aman.
+
+## 3. Opsi CLI & Verifikasi Runtime Lokal
+
+### Opsi CLI `deployment/app.py`
+
+Aplikasi Gradio mendukung argumen berikut saat dijalankan dari direktori `deployment/`:
+
+| Argumen | Default | Kegunaan |
+|---|---|---|
+| `--server-name` | `127.0.0.1` | Alamat host binding server Gradio (gunakan `0.0.0.0` untuk akses dari perangkat lain di jaringan lokal). |
+| `--server-port` | `7860` | Port HTTP server Gradio (ubah misalnya ke `7861` jika port default sudah terpakai). |
+
+Contoh menjalankan pada port alternatif dan akses LAN:
+
+```bash
+python app.py --server-name 0.0.0.0 --server-port 7861
+```
+
+### Parameter Inferensi yang Disinkronkan
+
+Saat dijalankan, `deployment/app.py` membaca konfigurasi dari `configs/model_config.yaml` sehingga konsisten dengan `deployment/Modelfile`:
+
+- **Base model pembanding:** `qwen2.5:1.5b`
+- **Model fine-tuned:** `qwen2.5-gaul-ft`
+- **Sampling & batas output:** `temperature = 0.1`, `top_p = 0.9`, `max_new_tokens` / `num_predict = 128`
+- **Stop tokens (`Modelfile`):** `"<|im_start|>"` dan `"<|im_end|>"`
+
+### Verifikasi Endpoint Ollama (PowerShell / Bash)
+
+Sebelum membuka UI Gradio, pastikan layanan Ollama di `http://localhost:11434` merespons dan kedua model terdaftar:
+
+```powershell
+(Invoke-RestMethod http://localhost:11434/api/tags).models.name
+```
+
+Atau dengan `curl`:
+
+```bash
+curl http://localhost:11434/api/tags
+```
