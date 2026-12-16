@@ -5,5 +5,8 @@ __pycache__/
 *.safetensors
 outputs/
 lora_model/
+model_gguf/
+model_gguf_gguf/
 data/raw/*
 !data/raw/.gitkeep
+!data/raw/modern_slang_seed.jsonl
