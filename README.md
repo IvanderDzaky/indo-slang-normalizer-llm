@@ -116,60 +116,87 @@ Evaluasi dilakukan menggunakan `sacrebleu` (**ChrF++**) dan `jiwer` (**WER** / *
 
 ## Panduan Replikasi Step-by-Step
 
-### 1. Persiapan Dataset
+### Prasyarat
 
-Gunakan Python 3.10+ dan pasang dependensi:
+- **Python 3.10+** (pengujian lokal terverifikasi pada Python 3.14)
+- **Ollama** untuk menjalankan model GGUF secara lokal ([ollama.com/download](https://ollama.com/download))
+- **GPU untuk fine-tuning** (Google Colab T4 15 GB **atau** GPU NVIDIA lokal minimal 4 GB VRAM dengan dukungan CUDA)
+
+### 1. Setup Environment & Persiapan Dataset
 
 ```bash
+git clone https://github.com/IvanderDzaky/indo-slang-normalizer-llm.git
+cd indo-slang-normalizer-llm
+
 python -m venv .venv
-# Windows: .venv\Scripts\activate
+# Windows (PowerShell): .venv\Scripts\Activate.ps1
 # Linux/macOS: source .venv/bin/activate
-pip install -r requirements.txt datasets
+
+pip install -r requirements.txt
 python data/scripts/prepare_dataset.py
 ```
 
-Opsional, berikan CSV augmentasi dengan kolom `source,target`:
+Opsi tambahan untuk kustomisasi pipeline dataset:
 
 ```bash
+# Menambahkan CSV augmentasi eksternal berkolom `source,target`
 python data/scripts/prepare_dataset.py --augmentation data/raw/slang_augmentation.csv
+
+# Mengatur rasio sampel CSUI per 1 sampel slang modern atau mengunduh ulang cache korpus
+python data/scripts/prepare_dataset.py --modern-weight 0.1 --seed 42 --refresh-csui
 ```
 
-Hasil berupa pembagian 80/10/10 di `data/processed/`. Periksa distribusi dan kualitas pasangan sebelum training.
+Skrip menghasilkan split terstratifikasi 80/10/10 di `data/processed/{train,val,test}.jsonl` lengkap dengan validasi `0` *data leakage*.
 
-### 2. Fine-Tuning
+### 2. Fine-Tuning QLoRA & Ekspor GGUF
 
-1. Buka notebook training di Colab dengan GPU yang mendukung QLoRA.
-2. Muat `Qwen/Qwen2.5-1.5B-Instruct` dan data JSONL hasil persiapan.
-3. Terapkan konfigurasi LoRA dari `configs/model_config.yaml`, evaluasi pada validation split, lalu simpan adapter.
-4. Gabungkan/ekspor model ke GGUF Q4_K_M dan unduh sebagai `qwen2.5-gaul-ft.Q4_K_M.gguf`.
-5. Tempatkan GGUF di `deployment/`.
+#### Opsi A — Google Colab (T4 GPU + Unsloth)
 
-### 3. Deployment Ollama & Gradio
+1. Buka [notebooks/finetune_qwen25_qlora.ipynb](notebooks/finetune_qwen25_qlora.ipynb) di Google Colab dan pilih **Runtime -> Change runtime type -> T4 GPU**.
+2. Unggah `data/processed/train.jsonl` dan `data/processed/val.jsonl` ke `/content/` (atau jalankan `!git clone` langsung di Colab).
+3. Jalankan **Runtime -> Run all** untuk melatih QLoRA (`SFTConfig` + `train_on_responses_only`), menyimpan `loss_curve.png`, melakukan sanity check 8 kalimat, dan mengekspor `qwen2.5-gaul-ft.Q4_K_M.gguf`.
 
-Pasang Ollama, lalu dari direktori `deployment/` jalankan:
+#### Opsi B — GPU Lokal (4 GB+ VRAM, Tanpa Colab)
+
+Training QLoRA 4-bit NF4 (`transformers` + `peft` + `bitsandbytes`, `batch_size=1`, `grad_accum=8`, `gradient_checkpointing=True`, `bf16`) hanya membutuhkan **~1,6 GB VRAM** pada RTX 2050/3050+, diikuti merge adapter di RAM CPU dan konversi ke `Q4_K_M` GGUF berkalibrasi `llama-imatrix` melalui `llama.cpp`.
+
+> [!IMPORTANT]
+> Pastikan berkas hasil ekspor `qwen2.5-gaul-ft.Q4_K_M.gguf` diletakkan di direktori `deployment/` sebelum menjalankan perintah Ollama di bawah ini.
+
+### 3. Deployment Lokal (Ollama & Gradio)
 
 ```bash
+# Salin file GGUF ke folder deployment/ terlebih dahulu
+cd deployment
+
+# Tarik base model pembanding dan bangun model fine-tuned dari Modelfile
 ollama pull qwen2.5:1.5b
 ollama create qwen2.5-gaul-ft -f Modelfile
-python ../deployment/app.py
+ollama list
+
+# Jalankan antarmuka perbandingan side-by-side Gradio
+python app.py
 ```
 
-Buka URL lokal yang ditampilkan Gradio. Pastikan Ollama aktif dan kedua model tersedia.
+Buka URL lokal yang ditampilkan Gradio (default `http://127.0.0.1:7860`) untuk membandingkan output `qwen2.5:1.5b` (sebelum fine-tuning) dan `qwen2.5-gaul-ft` (sesudah fine-tuning).
 
-### 4. Evaluasi
-
-Jalankan pemeriksaan proyek:
+### 4. Unit Test & Evaluasi Otomatis
 
 ```bash
-pytest
-```
+# Validasi konfigurasi model, seed dataset, dan skema ChatML pada train/val/test
+python -m pytest -v
 
-Evaluasi prediksi pada `test.jsonl` menggunakan ChrF++ melalui `sacrebleu`, serta WER dan CER melalui `jiwer`. Tinjau sampel secara manual untuk akurasi makna, ejaan, dan kelancaran. Catat hasil model dasar dan model fine-tuned secara terpisah.
+# Evaluasi ChrF++, WER, dan CER pada test.jsonl (memerlukan layanan Ollama aktif)
+python tests/evaluate_models.py --dry-run   # uji cepat 3 sampel pertama
+python tests/evaluate_models.py             # evaluasi penuh 52 sampel test
+```
 
 ## Troubleshooting
 
-- **Model Ollama tidak ditemukan:** periksa `ollama list`, nama model, dan ulangi `ollama create`.
-- **GGUF tidak ditemukan:** pastikan file berada di `deployment/` dan nama sama persis dengan baris `FROM` pada `Modelfile`.
-- **Kehabisan memori:** gunakan quantization lebih kecil, batch size lebih rendah, atau GPU dengan VRAM lebih besar.
-- **Dataset gagal dimuat:** periksa akses Hugging Face, nama kolom source/target; skrip menampilkan kolom yang tersedia bila skema tidak dikenali.
-- **Gradio gagal terhubung:** pastikan layanan Ollama berjalan dan model dasar serta fine-tuned sudah terpasang.
+| Gejala | Penyebab Umum | Solusi |
+|---|---|---|
+| `Model 'qwen2.5-gaul-ft' belum tersedia` | Model belum dibuat di Ollama atau nama tidak cocok | Cek `ollama list`, pastikan berada di folder `deployment/`, lalu ulangi `ollama create qwen2.5-gaul-ft -f Modelfile`. |
+| `GGUF tidak ditemukan` saat `ollama create` | File `.gguf` belum diletakkan di `deployment/` atau salah nama | Unduh dari tautan Google Drive di atas dan simpan persis sebagai `deployment/qwen2.5-gaul-ft.Q4_K_M.gguf`. |
+| `CUDA Out of Memory (OOM)` saat training | Batch size terlalu besar atau VRAM GPU terbatas | Gunakan `per_device_train_batch_size=1` dengan `gradient_accumulation_steps=8`, aktifkan `gradient_checkpointing`, dan gunakan `paged_adamw_8bit`. |
+| Dataset gagal diunduh / skema CSV ditolak | Koneksi terputus atau header CSV augmentasi salah | Pastikan cache `data/raw/parralel-corpus.txt` tersedia atau jaringan aktif; CSV augmentasi wajib memiliki kolom `source,target`. |
+| Gradio gagal terhubung ke Ollama | Layanan Ollama lokal belum menyala | Jalankan aplikasi/daemon Ollama (`ollama serve`), pastikan `http://localhost:11434` merespons, lalu jalankan ulang `python deployment/app.py`. |
