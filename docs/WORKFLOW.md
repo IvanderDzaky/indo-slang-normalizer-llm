@@ -52,16 +52,16 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 
 **File fokus:** `deployment/Modelfile` dan `deployment/app.py`.
 
-- [ ] Impor file `.gguf` ke Ollama lokal:
+- [x] Impor file `.gguf` ke Ollama lokal:
 
   ```bash
   ollama pull qwen2.5:1.5b
   ollama create qwen2.5-gaul-ft -f deployment/Modelfile
   ```
 
-- [ ] Pastikan file model fine-tuned tersedia di `deployment/qwen2.5-gaul-ft.Q4_K_M.gguf` sebelum membuat model Ollama.
-- [ ] Pastikan perbandingan side-by-side di Gradio berjalan lancar untuk `qwen2.5:1.5b` dan `qwen2.5-gaul-ft`.
-- [ ] Dokumentasikan troubleshooting instalasi lokal.
+- [x] Pastikan file model fine-tuned tersedia di `deployment/qwen2.5-gaul-ft.Q4_K_M.gguf` sebelum membuat model Ollama.
+- [x] Pastikan perbandingan side-by-side di Gradio berjalan lancar untuk `qwen2.5:1.5b` dan `qwen2.5-gaul-ft`.
+- [x] Dokumentasikan troubleshooting instalasi lokal (`deployment/TROUBLESHOOTING.md`).
 
 ## Alur Serah Terima (Hand-off) Antar-Tahap
 
