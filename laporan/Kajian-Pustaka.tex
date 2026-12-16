@@ -1,0 +1,48 @@
+\chapter{Kajian Pustaka}
+
+\section{Normalisasi Teks Bahasa Indonesia dan Standar EYD V}
+
+Normalisasi teks (\textit{text normalization}) merupakan proses transformasi teks tidak standar (singkatan, kesalahan tik, variasi fonetis, dan slang) menjadi bentuk baku tanpa mengubah isi semantik kalimat aslinya \citep{barik2019normalization}. Pada konteks bahasa Indonesia, rujukan kebakuan ejaan, penulisan kata depan (\textit{di}, \textit{ke}), huruf kapital, tanda baca, dan pemadanan istilah serapan diatur dalam Ejaan Bahasa Indonesia yang Disempurnakan Edisi Kelima (EYD V) \citep{badanbahasa2022eyd}.
+
+Korpus paralel \textit{ir-nlp-csui} \citep{barik2019normalization} banyak digunakan sebagai sumber data normalisasi leksikal bahasa Indonesia dari media sosial. Namun, karena dirancang untuk normalisasi tingkat token komentar media sosial era 2016--2019, sebagian besar targetnya masih menggunakan huruf kecil tanpa tanda baca akhir, mempertahankan bentuk cakapan seperti \textit{enggak} dan \textit{banget}, serta menyertakan token anonimisasi \texttt{[mention]} dan \texttt{[hashtag]}. Oleh sebab itu, normalisasi modern menuju kalimat EYD V yang utuh memerlukan penyaringan noise korpus klasik dan pengayaan korpus paralel slang kontemporer.
+
+\section{Large Language Model dan Arsitektur Qwen 2.5 1.5B Instruct}
+
+\textit{Large Language Model} berbasis arsitektur \textit{decoder-only Transformer} telah menunjukkan kemampuan generatif dan pemahaman lintas bahasa yang kuat, termasuk pada bahasa Indonesia. Seri \textit{Qwen2.5} \citep{qwen2024qwen25} dilatih ulang pada skala data multibahasa yang jauh lebih luas dan menghadirkan varian instruksional ringan \textit{Qwen2.5-1.5B-Instruct} dengan 1,54 miliar parameter, 28 lapisan \textit{Transformer}, \textit{Grouped-Query Attention} (12 \textit{query head} dan 2 \textit{key-value head}), dimensi tersembunyi 1.536, kosakata BPE 151.936 token, serta panjang konteks hingga 32.768 token.
+
+Varian \textit{Instruct} memakai format percakapan \textit{ChatML} dengan penanda khusus \texttt{<|im\_start|>} dan \texttt{<|im\_end|>} untuk memisahkan peran \texttt{system}, \texttt{user}, dan \texttt{assistant}. Kesesuaian format \textit{ChatML} pada fase pelatihan maupun inferensi sangat krusial agar model mematuhi instruksi sistem dan berhenti tepat pada token akhir giliran asisten.
+
+\section{Parameter-Efficient Fine-Tuning: LoRA dan QLoRA 4-Bit}
+
+Penyetelan halus seluruh parameter (\textit{full fine-tuning}) LLM membutuhkan memori GPU besar untuk menyimpan bobot, gradien, dan status \textit{optimizer}. \textit{Low-Rank Adaptation} (LoRA) \citep{hu2022lora} membekukan bobot awal $W_0 \in \mathbb{R}^{d \times k}$ dan menyisipkan pembaruan berpangkat rendah yang dapat dilatih:
+\begin{equation}
+\label{eq:lora}
+h = W_0 x + \frac{\alpha}{r}\, B A x, \qquad B \in \mathbb{R}^{d \times r},\; A \in \mathbb{R}^{r \times k},\; r \ll \min(d, k),
+\end{equation}
+dengan $r$ menyatakan \textit{rank} dan $\alpha$ menyatakan faktor skala (\texttt{lora\_alpha}).
+
+\textit{Quantized LoRA} (QLoRA) \citep{dettmers2023qlora} menekan kebutuhan memori lebih jauh dengan menyimpan bobot dasar $W_0$ dalam representasi 4-bit \textit{NormalFloat} (NF4), menerapkan \textit{double quantization} pada konstanta skala kuantisasi, serta memanfaatkan \textit{paged optimizer} 8-bit (\texttt{paged\_adamw\_8bit}) untuk mencegah lonjakan memori saat pelatihan. Kombinasi QLoRA 4-bit, \textit{gradient checkpointing}, dan presisi \texttt{bfloat16} memungkinkan \textit{Qwen2.5-1.5B-Instruct} dilatih dengan aman pada GPU berkapasitas 4 GB VRAM tanpa penurunan kapasitas representasi berarti.
+
+\section{Kuantisasi GGUF \texttt{Q4\_K\_M} dan Importance Matrix (\textit{imatrix})}
+
+Untuk inferensi lokal yang cepat pada CPU maupun GPU konsumen tanpa ketergantungan lingkungan PyTorch penuh, bobot model hasil penggabungan adapter LoRA dikonversi ke format berkas tunggal GGUF yang dikembangkan dalam ekosistem \textit{llama.cpp} \citep{gerganov2023llamacpp}. Skema kuantisasi \texttt{Q4\_K\_M} merupakan metode campuran 4-bit/6-bit (\textit{k-quants}) yang mempertahankan presisi lebih tinggi (\texttt{Q6\_K}) pada setengah tensor perhatian \texttt{attn\_v} dan lapisan \textit{feed-forward} \texttt{ffn\_down}, serta 4-bit (\texttt{Q4\_K}) pada tensor lainnya, sehingga ukuran model 1,5B menyusut dari $\approx 2{,}94$ GiB (FP16) menjadi $\approx 940$ MB ($\approx 5{,}08$ bit per bobot).
+
+Pada model berukuran kompak ($\le 3$B parameter), kuantisasi 4-bit standar berpotensi meredam perubahan bobot halus dari adapter LoRA. Penggunaan \textit{importance matrix} (\textit{llama-imatrix}) yang dikalibrasi pada korpus domain target (teks \textit{ChatML} bahasa Indonesia dari split latih) memberi bobot prioritas lebih tinggi pada parameter yang paling aktif memengaruhi aktivasi domain, sehingga ketepatan normalisasi EYD setelah kuantisasi tetap terjaga.
+
+\section{Metrik Evaluasi: ChrF++, WER, dan CER}
+
+Evaluasi kualitas normalisasi kalimat secara kuantitatif dilakukan dengan tiga metrik yang saling melengkapi:
+\begin{enumerate}
+    \item \textbf{ChrF++} \citep{popovic2017chrf,post2018sacrebleu}: menghitung skor $F_\beta$ berbasis kesamaan \textit{character n-gram} (hingga $n=6$) digabungkan dengan \textit{word n-gram} (\texttt{word\_order=2}). Metrik ini sangat sesuai untuk bahasa Indonesia karena sensitif terhadap ketepatan morfologi imbuhan serta variasi parafrase yang sah.
+    \item \textbf{Word Error Rate (WER)}: mengukur jarak penyuntingan tingkat kata terhadap kalimat referensi baku:
+    \begin{equation}
+    \label{eq:wer}
+    \mathrm{WER} = \frac{S_w + D_w + I_w}{N_w},
+    \end{equation}
+    dengan $S_w$, $D_w$, $I_w$ masing-masing menyatakan jumlah substitusi, delesi, dan insersi kata, serta $N_w$ jumlah kata referensi. Nilai yang lebih rendah menunjukkan kesesuaian leksikal yang lebih tinggi.
+    \item \textbf{Character Error Rate (CER)}: menggunakan rumus jarak Levenshtein yang sama pada tingkat karakter ($S_c, D_c, I_c, N_c$), sehingga mampu menangkap ketepatan ejaan EYD, pemisahan kata depan, kapitalisasi awal kalimat, dan tanda baca akhir.
+\end{enumerate}
+
+\section{Deployment Lokal dengan Ollama dan Gradio}
+
+\textit{Ollama} membungkus mesin inferensi \textit{llama.cpp} menjadi layanan HTTP lokal (\texttt{localhost:11434}) yang dikendalikan secara deklaratif melalui berkas \code{Modelfile} (sumber GGUF, templat \textit{ChatML}, \textit{system prompt}, parameter generasi, dan token berhenti). Antarmuka web \textit{Gradio} memungkinkan demonstrasi interaktif \textit{side-by-side} yang memanggil model dasar dan model hasil \textit{fine-tuning} secara bersamaan melalui SDK \texttt{ollama}, sehingga perbedaan kualitas normalisasi dan latensi dapat diamati langsung oleh pengguna akhir.

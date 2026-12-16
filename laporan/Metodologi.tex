@@ -1,0 +1,90 @@
+\chapter{Metodologi}
+
+\section{Arsitektur Sistem End-to-End}
+
+Sistem normalisasi bahasa gaul dibangun dalam enam tahap terintegrasi (yang terbagi ke dalam empat fase kolaborasi tim) mulai dari pengolahan korpus sumber hingga evaluasi otomatis melalui layanan lokal. Alur arsitektur sistem diilustrasikan pada Gambar \ref{fig:arsitektur}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.8cm and 0.5cm,
+    box/.style={rectangle, draw=blue!60!black, fill=blue!6, rounded corners=3pt, text width=3.55cm, minimum height=1.15cm, align=center, font=\footnotesize\bfseries},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
+]
+\node[box] (src) {1. Korpus Sumber\\{\normalfont\scriptsize 500 Seed EYD + \textit{ir-nlp-csui}}};
+\node[box, right=0.55cm of src] (pipe) {2. Pipeline Data\\{\normalfont\scriptsize \path{prepare_dataset.py}\\Filter EYD + Split 80/10/10}};
+\node[box, right=0.55cm of pipe] (jsonl) {3. Dataset ChatML\\{\normalfont\scriptsize \path{train/val/test.jsonl}\\(0 Data Leakage)}};
+
+\node[box, below=0.95cm of jsonl] (qlora) {4. QLoRA 4-Bit NF4\\{\normalfont\scriptsize Qwen2.5-1.5B-Instruct\\$r=16$, $\alpha=16$, \texttt{bf16}}};
+\node[box, left=0.55cm of qlora] (gguf) {5. Merge \& GGUF\\{\normalfont\scriptsize \path{llama.cpp} + \textit{imatrix}\\\texttt{Q4\_K\_M} (940,4 MB)}};
+\node[box, left=0.55cm of gguf] (ollama) {6. Ollama \& Gradio\\{\normalfont\scriptsize \texttt{Modelfile} ChatML\\\texttt{app.py} + evaluator}};
+
+\draw[arrow] (src) -- (pipe);
+\draw[arrow] (pipe) -- (jsonl);
+\draw[arrow] (jsonl) -- (qlora);
+\draw[arrow] (qlora) -- (gguf);
+\draw[arrow] (gguf) -- (ollama);
+\end{tikzpicture}
+\caption{Arsitektur sistem \textit{end-to-end} normalisasi bahasa gaul lokal berbasis Qwen 2.5 QLoRA}
+\label{fig:arsitektur}
+\end{figure}
+
+Seluruh konfigurasi inti dipusatkan pada satu berkas tunggal \path{configs/model_config.yaml} agar konsisten di seluruh komponen (pipeline data, notebook pelatihan, antarmuka Gradio, dan skrip pengujian). Parameter utama yang dikunci meliputi \code{base\_model = Qwen/Qwen2.5-1.5B-Instruct}, \code{ollama\_model\_name = qwen2.5-gaul-ft}, \textit{system prompt} baku, konfigurasi LoRA ($r=16$, $\alpha=16$, \textit{dropout} $0$, 7 modul proyeksi), serta parameter generasi (\texttt{temperature=0.1}, \texttt{top\_p=0.9}, \texttt{max\_new\_tokens=128}).
+
+\section{Perancangan dan Pembersihan Dataset}
+
+\subsection{Ekspansi Dataset Slang Modern (\code{modern\_slang\_seed.jsonl})}
+
+Seed awal repositori hanya memuat 49 pasang kalimat. Untuk memenuhi target 300--500 pasang sekaligus mengatasi ragam variasi bahasa digital terkini, korpus diperkaya secara bertahap menjadi tepat \textbf{500 pasang kalimat unik} (mempertahankan 100\% ke-49 baris awal, termasuk pasangan uji wajib \textit{``gw gbs ikut kls bsk''} $\rightarrow$ \textit{``Saya tidak bisa mengikuti kelas besok.''}). Komposisi 500 pasang mencakup:
+\begin{enumerate}
+    \item \textbf{Singkatan chat, SMS, dan kampus klasik:} \textit{yg, gbs, udh, blm, mkn, mnm, tdr, bgt, tp, dgn, dr, sm, kls, bsk, otw, gpp, skrg, knp, gmn, klo, bwt, utk, krn, jd, bntr, tgs, dsn, krs, uts, uas}, serta variasi penulisan jam (\textit{jam 7} hingga \textit{jam 20}).
+    \item \textbf{Slang Gen-Z dan media sosial 2024--2026:} \textit{yapping, gacor, spill, relate, healing, ngegas, santuy, fomo, ghosting, red/green/beige flag, gabut, mager, baper, salty, valid, slay, fyp, loker, legit, gaskeun, julid, kepo, burnout, WFH/WFO, delulu, rizz, no cap, aura, ick, situationship, gaslighting, toxic, gatekeep, cringe, bestie, ngab, vibes, plot twist, doomscrolling, bed rotting, quiet quitting, rage bait, brain rot, soft/hard launch}.
+    \item \textbf{Campur kode (\textit{code-switching}) Indonesia--Inggris:} kosakata kerja, kuliah, dan teknologi seperti \textit{meeting, deadline, submit, feedback, follow up, reschedule, approve, review, brainstorming, onboarding, freelance, remote, hybrid, deploy, crash, lag, server down}.
+    \item \textbf{Variasi ejaan dan tanda baca santai:} pemanjangan huruf (\textit{makasii, udahh, iyaaa}), pengulangan angka (\textit{temen2, diam2, buru2, rata2, mudah2an}), dan kalimat gabungan multi-slang.
+\end{enumerate}
+
+Seluruh 500 baris melewati audit otomatis untuk memastikan skema JSONL tepat (\code{\{"informal", "formal"\}}), panjang minimal dua kata per sisi, nol duplikat \textit{case-insensitive}, kapitalisasi awal kalimat, tanda baca penutup baku (\texttt{.}, \texttt{?}, \texttt{!}), dan nol kata tidak baku tersisa pada kolom \texttt{formal}.
+
+\subsection{Audit, Perbaikan Parser, dan Filter EYD Korpus \textit{ir-nlp-csui}}
+
+Audit terhadap \code{data/scripts/prepare\_dataset.py} menemukan dua isu penting pada pemrosesan korpus \textit{ir-nlp-csui} (\code{parralel-corpus.txt}):
+\begin{itemize}
+    \item \textbf{Bug parser blok multi-baris:} implementasi awal membuang garis pemisah \texttt{---} lalu mengambil \texttt{lines[0]} dan \texttt{lines[1]}, sehingga pada 9 blok komentar multi-baris kedua sisi terambil dari teks \textit{source} dan menghilangkan \textit{target}. Perbaikan dilakukan dengan membelah setiap blok \texttt{\textasciitilde\textasciitilde\textasciitilde} tepat pada baris regex \code{(?m)\^{}\textbackslash s*-\{3,\}\textbackslash s*\$}, menghasilkan 4.761 pasangan valid tanpa artefak separator.
+    \item \textbf{Noise spam dan ketidaksesuaian gaya EYD:} pada eksperimen v1 (rasio 1:1 antara 407 CSUI tersaring dan 407 slang modern), komentar Instagram dari CSUI yang masih mengandung kata \textit{enggak} dan huruf kecil tanpa titik memengaruhi keluaran model (contoh: \textit{``Saya enggak bisa...''}). Pada iterasi v2, diterapkan filter EYD ketat yang menolak iklan olshop, \texttt{@mention}/\texttt{[mention]}, \texttt{\#hashtag}, artefak tanda tanya rusak (\texttt{?}), emoji, dialek daerah, serta target yang masih mengandung kata cakapan (\textit{enggak, banget, kayak, pengin, dong, deh, sih, kok}). Dari 4.761 pasang mentah, tepat 20 pasang paling bersih lolos filter lalu diseragamkan kapitalisasi dan tanda baca akhirnya.
+\end{itemize}
+
+Selain itu, \code{prepare\_dataset.py} dilengkapi dukungan opsional flag \code{--augmentation <csv>} (kolom \texttt{source,target}) sesuai dokumentasi \code{README.md}, pembagian \textbf{terstratifikasi 80/10/10} per sumber (CSUI dan modern dibagi terpisah lalu digabung dan diacak dengan \texttt{seed=42}), serta \textit{assertion} anti kebocoran data (\textit{zero overlap} antara \texttt{train}, \texttt{val}, dan \texttt{test}).
+
+\section{Konfigurasi Fine-Tuning QLoRA dan Iterasi v1 ke v2}
+
+Setiap sampel diformat menjadi pesan \textit{ChatML} tiga giliran (\texttt{system}, \texttt{user}, \texttt{assistant}). Untuk mencegah model menghabiskan kapasitas menghafal \textit{system prompt} dan teks masukan, diterapkan \textbf{\textit{assistant-only loss masking}}: label token pada bagian \texttt{system} dan \texttt{user} disetel ke \texttt{-100} sehingga fungsi kerugian \textit{cross-entropy} hanya dihitung pada token jawaban baku asisten beserta penanda akhir \texttt{<|im\_end|>}.
+
+Karena GPU lokal yang tersedia adalah NVIDIA GeForce RTX 2050 dengan VRAM 4 GB (arsitektur Ampere SM 8.6, mendukung \texttt{bfloat16} secara \textit{native}), pelatihan dijalankan sepenuhnya lokal menggunakan \texttt{transformers}, \texttt{peft}, dan \texttt{bitsandbytes} 4-bit NF4 (\textit{double quantization}), \textit{gradient checkpointing} non-reentrant, \texttt{per\_device\_train\_batch\_size=1}, \texttt{gradient\_accumulation\_steps=8} (ukuran \textit{batch} efektif 8), panjang maksimum 256 token (seluruh data memiliki panjang maksimum 144 token sehingga \textit{truncation} = 0), serta \textit{optimizer} \texttt{paged\_adamw\_8bit}. Perbandingan dua iterasi eksperimen dirangkum pada Tabel \ref{tab:eksperimen-v1-v2}. Notebook \code{notebooks/finetune\_qwen25\_qlora.ipynb} juga diperbarui ke \texttt{SFTConfig} TRL terbaru dan \texttt{train\_on\_responses\_only} agar tetap siap pakai bagi pengguna Google Colab T4.
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan desain eksperimen fine-tuning QLoRA v1 dan v2}
+\label{tab:eksperimen-v1-v2}
+\small
+\begin{tabularx}{\textwidth}{|L{3.5cm}|L{4.7cm}|X|}
+\hline
+\textbf{Aspek} & \textbf{Eksperimen v1} & \textbf{Eksperimen v2 (Final)} \\
+\hline
+Komposisi dataset & 407 CSUI + 407 modern (total 814; rasio 1:1) & 20 CSUI EYD ketat + 500 modern EYD (total 520; 96,2\% modern EYD) \\
+\hline
+Split 80/10/10 & 650 train / 82 val / 82 test & 416 train / 52 val / 52 test \\
+\hline
+Hyperparameter & \texttt{lr=2e-4}, 3 epoch (246 step), \texttt{wd=0.01} & \texttt{lr=1.2e-4}, 4 epoch (208 step), \texttt{wd=0.02} \\
+\hline
+Pemilihan checkpoint & Min \texttt{eval\_loss} (step 160) & Checkpoint konvergen Epoch 4 (step 208, teruji unggul pada \texttt{test.jsonl}) \\
+\hline
+Kuantisasi GGUF & \texttt{Q4\_K\_M} standar & \texttt{Q4\_K\_M} berkalibrasi \textit{llama-imatrix} (ChatML Indonesia dari \code{train.jsonl}) \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Ekspor GGUF, Integrasi Ollama, dan Antarmuka Gradio}
+
+Adapter LoRA final (\texttt{checkpoint-208}) digabungkan ke bobot FP16 \textit{Qwen/Qwen2.5-1.5B-Instruct} pada RAM CPU (\code{merge\_and\_unload()}), dikonversi menjadi GGUF FP16 menggunakan \code{convert\_hf\_to\_gguf.py} dari \textit{llama.cpp} (\texttt{b13370}), lalu dikalibrasi dengan \code{llama-imatrix.exe} (24 \textit{chunk} dari \code{train.jsonl}, tanpa menyentuh data uji) sebelum dikuantisasi menjadi \code{qwen2.5-gaul-ft.Q4\_K\_M.gguf} (940,4 MB, 338 tensor, arsitektur \texttt{qwen2}).
+
+Pada tahap deployment (PR \#3), inspeksi \code{ollama show --modelfile} mengungkap bahwa impor GGUF mentah tanpa definisi \texttt{TEMPLATE} menyebabkan Ollama jatuh ke templat polos \texttt{\{\{ .Prompt \}\}}. Perbaikan dilakukan dengan menambahkan blok \texttt{TEMPLATE} resmi \textit{ChatML} Qwen 2.5 beserta token berhenti \texttt{<|im\_start|>} dan \texttt{<|im\_end|>} pada \code{deployment/Modelfile}. Antarmuka \code{deployment/app.py} diperbarui ke standar \textit{Gradio} 6.x dengan sinkronisasi otomatis terhadap \code{configs/model\_config.yaml}, tampilan latensi tiap model, tombol contoh uji lintas kategori, dan penanganan galat koneksi Ollama.

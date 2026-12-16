@@ -1,0 +1,51 @@
+\begin{thebibliography}{1}
+
+\bibitem{badanbahasa2022eyd}
+{Badan Pengembangan dan Pembinaan Bahasa}.
+\newblock Ejaan bahasa indonesia yang disempurnakan edisi kelima ({EYD V}).
+\newblock Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi Republik
+  Indonesia, 2022.
+
+\bibitem{barik2019normalization}
+Anab~Maulana Barik, Rahmad Mahendra, and Mirna Adriani.
+\newblock Normalization of indonesian-english code-mixed twitter data.
+\newblock In {\em Proceedings of the 5th Workshop on Noisy User-generated Text
+  (W-NUT 2019)}, pages 417--424. Association for Computational Linguistics,
+  2019.
+
+\bibitem{dettmers2023qlora}
+Tim Dettmers, Artidoro Pagnoni, Ari Holtzman, and Luke Zettlemoyer.
+\newblock {QLoRA}: Efficient finetuning of quantized {LLMs}.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  volume~36, 2023.
+
+\bibitem{gerganov2023llamacpp}
+Georgi Gerganov and {llama.cpp Contributors}.
+\newblock {llama.cpp}: {LLM} inference in {C/C++}.
+\newblock GitHub Repository, \url{https://github.com/ggml-org/llama.cpp}, 2023.
+
+\bibitem{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
+  Wang, Lu~Wang, and Weizhu Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2022.
+
+\bibitem{popovic2017chrf}
+Maja Popovi{\'c}.
+\newblock {chrF++}: words helping character n-grams.
+\newblock In {\em Proceedings of the Second Conference on Machine Translation
+  (WMT)}, pages 612--618. Association for Computational Linguistics, 2017.
+
+\bibitem{post2018sacrebleu}
+Matt Post.
+\newblock A call for clarity in reporting {BLEU} scores.
+\newblock In {\em Proceedings of the Third Conference on Machine Translation
+  (WMT)}, pages 186--191. Association for Computational Linguistics, 2018.
+
+\bibitem{qwen2024qwen25}
+{Qwen Team}.
+\newblock Qwen2.5 technical report.
+\newblock {\em arXiv preprint arXiv:2412.15115}, 2024.
+
+\end{thebibliography}
