@@ -43,10 +43,10 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 
 **File fokus:** `docs/evaluation_report.md`, `docs/assets/`, dan `README.md`.
 
-- [ ] Hitung metrik ChrF++ dan WER/CER pada `test.jsonl`, sebelum dan sesudah fine-tuning.
-- [ ] Buat tabel perbandingan kualitatif yang mencakup singkatan klasik dan slang modern.
-- [ ] Kumpulkan screenshot Colab, Ollama, dan Gradio ke `docs/assets/`.
-- [ ] Susun laporan tutorial step-by-step di `README.md`.
+- [x] Hitung metrik ChrF++ dan WER/CER pada `test.jsonl`, sebelum dan sesudah fine-tuning.
+- [x] Buat tabel perbandingan kualitatif yang mencakup singkatan klasik dan slang modern.
+- [x] Kumpulkan screenshot Colab/Training, Ollama, dan Gradio ke `docs/assets/`.
+- [x] Susun laporan tutorial step-by-step di `README.md`.
 
 ### Ahmad Rifqy Khalid (103012400374) — Deployment & UI Engineer
 
