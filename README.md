@@ -1,37 +1,76 @@
-# Normalisasi Bahasa Gaul ke Bahasa Indonesia Baku
+# Normalisasi Bahasa Gaul ke Bahasa Indonesia Baku (`indo-slang-normalizer-llm`)
 
-[Panduan Alur Kerja Tim (WORKFLOW.md)](docs/WORKFLOW.md)
+![Base Model](https://img.shields.io/badge/Base%20Model-Qwen2.5--1.5B--Instruct-blue)
+![Fine--Tuning](https://img.shields.io/badge/Fine--Tuning-4--bit%20QLoRA-green)
+![Export](https://img.shields.io/badge/Format-GGUF%20Q4__K__M%20%2B%20imatrix-orange)
+![Serving](https://img.shields.io/badge/Local%20Serving-Ollama%20%2B%20Gradio-blueviolet)
+![Tests](https://img.shields.io/badge/Tests-pytest%205%2F5%20passing-brightgreen)
 
-Proyek ini membangun model lokal untuk mengubah bahasa gaul, singkatan, dan kalimat tidak baku menjadi bahasa Indonesia baku sesuai EYD tanpa mengubah makna. Model menggunakan Qwen 2.5 1.5B Instruct, fine-tuning QLoRA, konversi GGUF, Ollama, dan antarmuka Gradio.
+Proyek NLP lokal untuk menormalisasi kalimat bahasa gaul, singkatan chat, slang Gen-Z/media sosial (2024–2026), dan *code-switching* Indonesia–Inggris menjadi **bahasa Indonesia baku sesuai EYD V** tanpa mengubah makna aslinya. Model berbasis `Qwen/Qwen2.5-1.5B-Instruct` yang di-*fine-tune* dengan QLoRA 4-bit, diekspor ke GGUF `Q4_K_M`, dijalankan lokal melalui **Ollama**, dan dibandingkan *side-by-side* lewat antarmuka **Gradio**.
+
+> [!NOTE]
+> Panduan kolaborasi branch, checklist tiap peran, dan alur serah terima tim terdokumentasi di [docs/WORKFLOW.md](docs/WORKFLOW.md).
+
+## Daftar Isi
+
+- [Pembagian Tugas Tim](#pembagian-tugas-tim)
+- [Arsitektur Sistem](#arsitektur-sistem)
+- [Struktur Direktori](#struktur-direktori)
+- [Dataset & Hasil Evaluasi](#dataset--hasil-evaluasi)
+- [Panduan Replikasi Step-by-Step](#panduan-replikasi-step-by-step)
+- [Troubleshooting](#troubleshooting)
 
 ## Pembagian Tugas Tim
 
-| No. | Nama | NIM | Tugas |
-|---:|---|---|---|
-| 1 | Ivander Dzaky Khairullah | 103012300174 | Prompt Engineer & Model Architect |
-| 2 | Muhammad Ragil | 103012300015 | Data Pipeline & Training Engineer |
-| 3 | Silmi Sila Nia Uma | 103012430070 | Documentation & Evaluation Engineer |
-| 4 | Ahmad Rifqy Khalid | 103012400374 | Deployment & UI Engineer |
+| No. | Nama | NIM | Peran | Branch Kerja | Fokus Utama |
+|---:|---|---|---|---|---|
+| 1 | Ivander Dzaky Khairullah | `103012300174` | Prompt Engineer & Model Architect | `feat/model-architecture` | `configs/model_config.yaml`, `tests/test_prompt_and_model.py`, arsitektur LoRA |
+| 2 | Muhammad Ragil | `103012300015` | Data Pipeline & Training Engineer | `feat/dataset-training` | `data/raw/modern_slang_seed.jsonl`, `data/scripts/prepare_dataset.py`, training QLoRA, `loss_curve.png`, ekspor GGUF |
+| 3 | Silmi Sila Nia Uma | `103012430070` | Documentation & Evaluation Engineer | `docs/evaluation-report` | Evaluasi ChrF++/WER/CER, analisis kualitatif, aset dokumentasi & laporan akhir |
+| 4 | Ahmad Rifqy Khalid | `103012400374` | Deployment & UI Engineer | `feat/deployment-ui` | `deployment/Modelfile`, `deployment/app.py`, integrasi Ollama lokal & UI Gradio |
 
 ## Arsitektur Sistem
 
-`Colab Unsloth QLoRA -> GGUF -> Ollama -> Gradio`
+```mermaid
+flowchart LR
+    A["Korpus Sumber\n(500 Seed EYD + ir-nlp-csui)"] --> B["Data Pipeline\nprepare_dataset.py\n(Filter EYD + Stratified 80/10/10)"]
+    B --> C["ChatML JSONL\ntrain / val / test\n(0 Data Leakage)"]
+    C --> D["QLoRA 4-bit Fine-Tuning\nQwen2.5-1.5B-Instruct\n(r=16, alpha=16)"]
+    D --> E["Merge & Quantize\nGGUF Q4_K_M + imatrix\n(~940 MB)"]
+    E --> F["Ollama Local Runtime\nqwen2.5:1.5b vs qwen2.5-gaul-ft"]
+    F --> G["Gradio UI & Evaluator\napp.py + evaluate_models.py"]
+```
 
-Dataset pasangan kalimat gaul dan baku diproses menjadi JSONL, digunakan untuk fine-tuning QLoRA di Google Colab dengan Unsloth, lalu adapter/model diekspor ke GGUF. Ollama menjalankan model lokal; Gradio membandingkan model dasar dan hasil fine-tuning.
+1. **Data Pipeline:** Menggabungkan 500 pasang kalimat slang modern EYD dengan pasangan bersih dari korpus `ir-nlp-csui`, menyaring spam/noise, lalu memformat ke skema ChatML Qwen 2.5 secara *stratified* 80/10/10.
+2. **Fine-Tuning QLoRA:** Melatih adapter LoRA 4-bit (`r=16`, `lora_alpha=16`, 7 modul proyeksi linear) dengan *assistant-only loss masking* sehingga model fokus pada akurasi kalimat baku EYD.
+3. **Ekspor & Deployment Lokal:** Menggabungkan adapter ke bobot dasar, mengonversi ke GGUF `Q4_K_M` (dengan kalibrasi `llama-imatrix`), lalu menyajikannya secara lokal melalui Ollama dan antarmuka perbandingan Gradio.
 
 ## Struktur Direktori
 
 ```text
-configs/model_config.yaml       Konfigurasi model, prompt, LoRA, generasi
-data/raw/                       Korpus sumber
-data/processed/                 train.jsonl, val.jsonl, test.jsonl
-data/scripts/prepare_dataset.py Persiapan dan pembagian dataset
-deployment/Modelfile            Konfigurasi model Ollama
-deployment/app.py               UI perbandingan Gradio
-docs/assets/                    Aset dokumentasi
-notebooks/                      Notebook eksperimen/fine-tuning
-tests/test_prompt_and_model.py  Validasi konfigurasi dan prompt
+configs/
+  model_config.yaml               Konfigurasi tunggal model, system prompt, LoRA, dan generasi
+data/
+  raw/modern_slang_seed.jsonl     500 pasang dataset slang modern & singkatan baku EYD
+  processed/                      Split ChatML terstratifikasi: train.jsonl, val.jsonl, test.jsonl
+  scripts/prepare_dataset.py      Pipeline pembersihan, filter EYD, augmentasi CSV, dan split 80/10/10
+deployment/
+  Modelfile                       Definisi model Ollama (FROM ./qwen2.5-gaul-ft.Q4_K_M.gguf)
+  app.py                          Antarmuka Gradio perbandingan sebelum vs sesudah fine-tuning
+docs/
+  WORKFLOW.md                     Panduan kolaborasi Git, checklist peran, dan serah terima tim
+  assets/loss_curve.png           Grafik training loss vs validation loss hasil QLoRA v2
+notebooks/
+  finetune_qwen25_qlora.ipynb     Notebook training QLoRA Unsloth & ekspor GGUF untuk Google Colab T4
+tests/
+  test_prompt_and_model.py        Unit test validasi config, seed, dan skema ChatML
+  evaluate_models.py              Skrip evaluasi otomatis ChrF++, WER, dan CER via API Ollama
+requirements.txt                  Daftar dependensi Python proyek
 ```
+
+## Dataset & Hasil Evaluasi
+
+*(Bagian statistik dataset, kurva loss, dan benchmark kuantitatif ditambahkan pada commit berikutnya.)*
 
 ## Panduan Replikasi Step-by-Step
 
@@ -85,7 +124,7 @@ pytest
 
 Evaluasi prediksi pada `test.jsonl` menggunakan ChrF++ melalui `sacrebleu`, serta WER dan CER melalui `jiwer`. Tinjau sampel secara manual untuk akurasi makna, ejaan, dan kelancaran. Catat hasil model dasar dan model fine-tuned secara terpisah.
 
-### 5. Troubleshooting
+## Troubleshooting
 
 - **Model Ollama tidak ditemukan:** periksa `ollama list`, nama model, dan ulangi `ollama create`.
 - **GGUF tidak ditemukan:** pastikan file berada di `deployment/` dan nama sama persis dengan baris `FROM` pada `Modelfile`.
