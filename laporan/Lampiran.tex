@@ -1,0 +1,94 @@
+\chapter*{Lampiran}
+\addcontentsline{toc}{section}{Lampiran A: Konfigurasi Model (configs/model\_config.yaml)}
+\section*{Lampiran A: Konfigurasi Model (\path{configs/model_config.yaml})}
+
+\begin{lstlisting}
+base_model: "Qwen/Qwen2.5-1.5B-Instruct"
+ollama_model_name: "qwen2.5-gaul-ft"
+prompt:
+  system: "Kamu adalah asisten normalisasi bahasa Indonesia. Ubah kalimat
+    bahasa gaul, singkatan, atau bahasa tidak baku menjadi kalimat bahasa
+    Indonesia yang baku dan sesuai EYD tanpa mengubah makna aslinya.
+    Berikan hanya hasil kalimat bakunya."
+lora:
+  r: 16
+  lora_alpha: 16
+  lora_dropout: 0
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+generation:
+  temperature: 0.1
+  top_p: 0.9
+  max_new_tokens: 128
+\end{lstlisting}
+
+\addcontentsline{toc}{section}{Lampiran B: Konfigurasi Ollama (deployment/Modelfile)}
+\section*{Lampiran B: Konfigurasi Ollama (\path{deployment/Modelfile})}
+
+\begin{lstlisting}
+FROM ./qwen2.5-gaul-ft.Q4_K_M.gguf
+
+TEMPLATE """{{- if .Messages }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}
+{{- range $i, $_ := .Messages }}
+{{- $last := eq (len (slice $.Messages $i)) 1 -}}
+{{- if eq .Role "user" }}<|im_start|>user
+{{ .Content }}<|im_end|>
+{{ else if eq .Role "assistant" }}<|im_start|>assistant
+{{ .Content }}{{ if not $last }}<|im_end|>
+{{ end }}
+{{- end }}
+{{- if and (ne .Role "assistant") $last }}<|im_start|>assistant
+{{ end }}
+{{- end }}
+{{- else }}
+{{- if .System }}<|im_start|>system
+{{ .System }}<|im_end|>
+{{ end }}{{ if .Prompt }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+{{ end }}<|im_start|>assistant
+{{ end }}{{ .Response }}{{ if .Response }}<|im_end|>{{ end }}"""
+
+SYSTEM "Kamu adalah asisten normalisasi bahasa Indonesia. Ubah kalimat bahasa gaul, singkatan, atau bahasa tidak baku menjadi kalimat bahasa Indonesia yang baku dan sesuai EYD tanpa mengubah makna aslinya. Berikan hanya hasil kalimat bakunya."
+
+PARAMETER temperature 0.1
+PARAMETER top_p 0.9
+PARAMETER num_predict 128
+PARAMETER stop "<|im_start|>"
+PARAMETER stop "<|im_end|>"
+\end{lstlisting}
+
+\addcontentsline{toc}{section}{Lampiran C: Tautan Repositori, Pull Request, dan Artefak Model}
+\section*{Lampiran C: Tautan Repositori, Pull Request, dan Artefak Model}
+
+\begin{table}[H]
+\centering
+\caption{Daftar artefak dan tautan verifikasi proyek \code{indo-slang-normalizer-llm}}
+\label{tab:lampiran-artefak}
+\small
+\begin{tabularx}{\textwidth}{|L{3.8cm}|X|}
+\hline
+\textbf{Artefak} & \textbf{Tautan / Lokasi} \\
+\hline
+Repositori GitHub & \url{https://github.com/IvanderDzaky/indo-slang-normalizer-llm} \\
+\hline
+PR \#1 (Model Architecture) & \url{https://github.com/IvanderDzaky/indo-slang-normalizer-llm/pull/1} \\
+\hline
+PR \#2 (Dataset \& Training) & \url{https://github.com/IvanderDzaky/indo-slang-normalizer-llm/pull/2} \\
+\hline
+PR \#3 (Deployment \& UI) & \url{https://github.com/IvanderDzaky/indo-slang-normalizer-llm/pull/3} \\
+\hline
+PR \#4 (Evaluation \& Docs) & \url{https://github.com/IvanderDzaky/indo-slang-normalizer-llm/pull/4} \\
+\hline
+Model GGUF \code{Q4\_K\_M} (940,4 MB) & \url{https://drive.google.com/file/d/1Acty4zS3OucnTrdn48l80anDe-5_5anI/view?usp=drivesdk} \\
+\hline
+\end{tabularx}
+\end{table}

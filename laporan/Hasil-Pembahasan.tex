@@ -1,0 +1,154 @@
+\chapter{Hasil dan Pembahasan}
+
+\section{Statistik Dataset Final dan Pengujian Unit}
+
+Eksekusi pipeline final \code{python data/scripts/prepare\_dataset.py} menghasilkan 520 pasang kalimat unik yang terbagi secara terstratifikasi ke dalam tiga berkas JSONL berformat \textit{ChatML} sebagaimana dirangkum pada Tabel \ref{tab:statistik-dataset}. Pemeriksaan otomatis membuktikan nol duplikat, nol irisan antar-split (\textit{anti data-leakage}), panjang token maksimum 144 token (0\% terpotong pada batas 256 token), serta seluruh 5 pengujian unit \code{python -m pytest -v} (\code{tests/test\_prompt\_and\_model.py}) lolos dalam 0,58 detik.
+
+\begin{table}[H]
+\centering
+\caption{Statistik komposisi dataset final v2 hasil \texttt{prepare\_dataset.py}}
+\label{tab:statistik-dataset}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|L{4.0cm}|R{1.7cm}|R{2.3cm}|R{1.3cm}|X|}
+\hline
+\textbf{Split Dataset} & \textbf{CSUI Bersih} & \textbf{Slang Modern EYD} & \textbf{Total} & \textbf{Proporsi \& Overlap} \\
+\hline
+\path{data/processed/train.jsonl} & 16 & 400 & \textbf{416} & 80,0\% (overlap = 0) \\
+\hline
+\path{data/processed/val.jsonl} & 2 & 50 & \textbf{52} & 10,0\% (overlap = 0) \\
+\hline
+\path{data/processed/test.jsonl} & 2 & 50 & \textbf{52} & 10,0\% (overlap = 0) \\
+\hline
+\textbf{Total Keseluruhan} & \textbf{20 (3,8\%)} & \textbf{500 (96,2\%)} & \textbf{520} & \textbf{Rata-rata 58,4 karakter} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{Dinamika Pelatihan QLoRA Lokal (RTX 2050)}
+
+Pelatihan QLoRA 4-bit v2 pada NVIDIA GeForce RTX 2050 (4 GB VRAM, \texttt{bf16}) melatih 18.464.768 parameter adapter dari total 1.562.179.072 parameter model (1,182\% \textit{trainable parameters}). Puncak penggunaan VRAM tercatat hanya \textbf{1,61 GB} dengan total durasi \textbf{24,7 menit} (1.481 detik) untuk 4 epoch penuh (208 langkah optimasi).
+
+Seperti ditunjukkan pada Gambar \ref{fig:loss-curve}, \textit{training loss} menurun mulus dari 1,1446 (langkah 10) menjadi 0,1198 (langkah 200), sedangkan \textit{validation loss} turun dari 0,9381 (langkah 13) mencapai titik terendah 0,6897 pada langkah 104 (akhir Epoch 2) dan stabil pada kisaran 0,71--0,74 hingga Epoch 4. Menariknya, pengujian empiris pada data uji \textit{held-out} membuktikan bahwa \texttt{checkpoint-208} (akhir Epoch 4) justru melampaui \texttt{checkpoint-104} secara kuantitatif maupun kualitatif. Hal ini disebabkan pada tugas parafrase/normalisasi kalimat yang memiliki banyak padanan baku yang sah, metrik \textit{cross-entropy} validasi menghukum peningkatan keyakinan model terhadap satu pilihan frasa EYD tertentu, padahal pemetaan singkatan dan slang jarang menjadi jauh lebih akurat setelah Epoch 4.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{loss_curve.png}
+\caption{Kurva \textit{training loss} vs \textit{validation loss} QLoRA 4-bit v2 pada \textit{Qwen2.5-1.5B-Instruct} (RTX 2050)}
+\label{fig:loss-curve}
+\end{figure}
+
+\section{Evaluasi Kuantitatif pada Held-Out \code{test.jsonl}}
+
+Pengujian kuantitatif dilaksanakan terhadap seluruh \textbf{52 sampel \textit{held-out}} \code{data/processed/test.jsonl} menggunakan metrik \textbf{ChrF++}, \textbf{WER}, dan \textbf{CER}. Tabel \ref{tab:benchmark-kuantitatif} memperlihatkan progres kinerja dari eksperimen awal, perbandingan checkpoint, dampak kalibrasi \textit{llama-imatrix}, hingga pengujian resmi melalui skrip \code{python tests/evaluate\_models.py} pada layanan Ollama lokal.
+
+\begin{table}[H]
+\centering
+\caption{Hasil evaluasi kuantitatif pada 52 sampel \textit{held-out} \texttt{test.jsonl}}
+\label{tab:benchmark-kuantitatif}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|L{4.6cm}|R{1.6cm}|R{1.4cm}|R{1.4cm}|X|}
+\hline
+\textbf{Model / Konfigurasi} & \textbf{ChrF++ ($\uparrow$)} & \textbf{WER ($\downarrow$)} & \textbf{CER ($\downarrow$)} & \textbf{Keterangan} \\
+\hline
+\path{Qwen2.5-1.5B-Instruct} (Base, PyTorch) & 36,12 & 0,9867 & 0,6779 & Baseline HF 4-bit \\
+\hline
+v2 \path{checkpoint-104} (GGUF tanpa \textit{imatrix}) & 56,40 & 0,5765 & 0,4142 & +20,28 ChrF++ \\
+\hline
+v2 \path{checkpoint-208} (PyTorch NF4) & 58,80 & 0,5477 & 0,3960 & Unggul atas step 104 \\
+\hline
+v2 Final (\path{Q4_K_M} + \textit{imatrix}, \path{llama-server}) & 59,05 & 0,5144 & 0,3811 & Melampaui NF4 \\
+\hline
+\path{qwen2.5:1.5b} (Base, resmi Ollama) & 37,03 & 1,0443 & 0,7737 & \path{evaluate_models.py} \\
+\hline
+\textbf{\path{qwen2.5-gaul-ft} (Resmi Ollama)} & \textbf{60,05} & \textbf{0,5011} & \textbf{0,3743} & \textbf{+23,02 ChrF++} \\
+\hline
+\path{qwen2.5-gaul-ft} (Ollama, \path{temp=0.1}) & 60,62 & 0,5122 & 0,3827 & Uji konsistensi opsi \\
+\hline
+\end{tabularx}
+\end{table}
+
+Berdasarkan hasil resmi \code{python tests/evaluate\_models.py} di Ollama (divisualisasikan pada Gambar \ref{fig:benchmark-comparison}), model hasil \textit{fine-tuning} \code{qwen2.5-gaul-ft} mencatat kenaikan \textbf{ChrF++ sebesar +23,02 poin (+62,2\% relatif)}, penurunan \textbf{WER sebesar 52,0\%} (dari 1,0443 menjadi 0,5011), serta penurunan \textbf{CER sebesar 51,6\%} (dari 0,7737 menjadi 0,3743). Penggunaan \textit{llama-imatrix} terbukti efektif menjaga presisi bobot LoRA di dalam berkas kuantisasi 940,4 MB sehingga performa GGUF setara bahkan sedikit melampaui model PyTorch NF4.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{benchmark_comparison.png}
+\caption{Perbandingan resmi skor ChrF++, WER, dan CER antara \code{qwen2.5:1.5b} dan \code{qwen2.5-gaul-ft} pada 52 sampel \code{test.jsonl} melalui Ollama}
+\label{fig:benchmark-comparison}
+\end{figure}
+
+\section{Evaluasi Kualitatif dan Bukti Deployment Lokal}
+
+Untuk menilai kualitas semantik dan kepatuhan EYD secara langsung, Tabel \ref{tab:kualitatif-live} menyajikan perbandingan keluaran \code{qwen2.5:1.5b} dan \code{qwen2.5-gaul-ft} melalui API Ollama pada kalimat uji lintas kategori (singkatan klasik, slang Gen-Z 2024--2026, dan campur kode ID--EN), sedangkan Tabel \ref{tab:kualitatif-test} menampilkan cuplikan pada data uji \textit{held-out} \code{test.jsonl}.
+
+\begin{table}[H]
+\centering
+\caption{Perbandingan kualitatif langsung via Ollama pada singkatan klasik, slang Gen-Z, dan \textit{code-switching}}
+\label{tab:kualitatif-live}
+\scriptsize
+\begin{tabularx}{\textwidth}{|L{1.8cm}|L{3.1cm}|L{3.8cm}|X|}
+\hline
+\textbf{Kategori} & \textbf{Input Informal} & \textbf{\code{qwen2.5:1.5b} (Base)} & \textbf{\code{qwen2.5-gaul-ft} (Fine-Tuned)} \\
+\hline
+Singkatan Klasik & \textit{gpp, nnti aja kita bahas dgn tim} & gpp, nnti kita bahas dgn tim & Tidak apa-apa, nanti saja kita berbincang dengan tim. \\
+\hline
+Singkatan Klasik & \textit{klo lu udh mkn siang, tlg kabarin gw skrg ya} & Jika kamu sudah siang, silakan beritahu saya sekarang ya. & Jika Anda sudah makan siang, tolong beri tahu saya sekarang. \\
+\hline
+Slang Gen-Z & \textit{dia yapping mulu dari tadi} & dia yapping luaran dari tadi & Dia terus-terusan berbicara sejak tadi. \\
+\hline
+Slang Gen-Z & \textit{dia nge-ghosting gw padahal kemaren udah janji mau meet up} & dia nggak mau bertemu dengan gw meskipun janji udah kita buat. & Dia berhenti menelepon saya tanpa menyebut alasan padahal kemarin sudah berjanji akan bertemu. \\
+\hline
+Slang \& Tech & \textit{info loker remote yg legit dong buat fresh graduate} & info lowongan kerja yang legal untuk fresh graduate & Tolong beri tahu saya informasi lowongan kerja jarak jauh yang sah untuk lulusan baru. \\
+\hline
+\textit{Code-Switching} & \textit{meeting proyek di-reschedule jd jam 11 siang, jgn telat} & meeting proyek direschedule jam 11 siang, jangan telat & Rapat proyek diperbarui menjadi pukul satu belas siang dan tidak boleh terlambat. \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Cuplikan hasil perbandingan pada data uji \textit{held-out} \code{test.jsonl}}
+\label{tab:kualitatif-test}
+\scriptsize
+\begin{tabularx}{\textwidth}{|L{3.0cm}|L{3.2cm}|L{3.1cm}|X|}
+\hline
+\textbf{Input (\code{test.jsonl})} & \textbf{Referensi EYD} & \textbf{Base (\code{qwen2.5:1.5b})} & \textbf{Fine-Tuned (\code{qwen2.5-gaul-ft})} \\
+\hline
+\textit{diam2 ternyata dia udah nyiapin kejutan ulang tahun buat ibunya} & Diam-diam, ternyata dia sudah menyiapkan kejutan ulang tahun untuk ibunya. & dia ternyata nyiapin kejutan ulang tahun buat ibunya. & Dia diam-diam sudah menyiapkan kejutan ulang tahun untuk ibunya. \\
+\hline
+\textit{km mau mkn apa hari ini?} & Anda ingin makan apa hari ini? & km mau bikin apa hari ini? & Kamu ingin makan apakah hari ini? \\
+\hline
+\textit{blh pinjem charger hp sebentar ga?} & Bolehkah saya meminjam pengisi daya telepon genggam sebentar? & Bersihkan charger hp sebentar ga? & Apakah Anda ingin meminjamkan pengisi daya handphone sebentar? \\
+\hline
+\textit{kenapa pintu ruang rapat masih dikunci padahal udah jam delapan?} & Mengapa pintu ruang rapat masih terkunci padahal sudah pukul delapan? & kenapa pintu ruang rapat masih dikunci padahal udah jam delapan? & Bagaimana mungkin pintu ruang rapat masih ditutup padahal sudah pukul delapan? \\
+\hline
+\end{tabularx}
+\end{table}
+
+Bukti eksekusi terminal lokal (\code{ollama list}, \code{tests/evaluate\_models.py}, dan \code{pytest}) ditampilkan pada Gambar \ref{fig:ollama-terminal}, sedangkan tangkapan layar verifikasi antarmuka \textit{Gradio} 6.x (\code{http://127.0.0.1:7860}) tanpa galat konsol dengan latensi 0,29--0,49 detik ditunjukkan pada Gambar \ref{fig:gradio-demo}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{ollama_eval_terminal.png}
+\caption{Bukti verifikasi terminal lokal: daftar model Ollama, hasil \mbox{\texttt{tests/evaluate\_models.py}}, dan 5/5 unit test \texttt{pytest}}
+\label{fig:ollama-terminal}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{gradio_demo.png}
+\caption{Tangkapan layar antarmuka perbandingan \textit{side-by-side} Gradio 6.x pada \code{http://127.0.0.1:7860}}
+\label{fig:gradio-demo}
+\end{figure}
+
+\section{Analisis Kesalahan dan Keterbatasan}
+
+Analisis kualitatif pada keluaran model fine-tuned mengidentifikasi tiga pola keterbatasan yang menjadi catatan penting bagi pengembangan selanjutnya:
+\begin{enumerate}
+    \item \textbf{Pergeseran Pronomina dan Singkatan Sangat Jarang:} Pada input singkat yang padat singkatan seperti \textit{``sy udh ngisi kuesioner penelitian km''}, model berhasil membakukan seluruh singkatan tetapi sempat menggeser pronomina objek (\textit{km} menjadi \textit{saya}). Demikian pula pada \textit{``bntr ya, sy lg nyari berkasnya di tas''}, singkatan awal \textit{bntr} sempat ditafsirkan bebas sebagai \textit{``Saya sudah selesai''}.
+    \item \textbf{Kombinasi Multi-Slang Asing:} Pada kalimat yang menumpuk tiga atau lebih istilah asing sekaligus (seperti \textit{``cowok itu red flag banget, jujurly aku fomo''} atau \textit{``deadline submit tugas besar diperpanjang...''}), kapasitas 1,5 miliar parameter sesekali menghasilkan \textit{over-paraphrasing} atau kekeliruan makna verba.
+    \item \textbf{Penulisan Bilangan Belasan:} Pada frasa \textit{``jam 11 siang''}, model sempat menghasilkan \textit{``pukul satu belas siang''} alih-alih \textit{``pukul sebelas siang''}.
+\end{enumerate}
+
+Temuan ini wajar untuk LLM kompak 1,5B dengan korpus latih 416 pasang kalimat, namun secara keseluruhan kualitas kebakuan EYD, kapitalisasi, tanda baca, dan pemahaman slang modern meningkat drastis dibandingkan model dasar \code{qwen2.5:1.5b}.

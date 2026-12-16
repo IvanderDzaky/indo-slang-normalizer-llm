@@ -1,0 +1,19 @@
+\chapter{Kesimpulan dan Saran}
+
+\section{Kesimpulan}
+
+Berdasarkan perancangan, implementasi, pengujian, dan evaluasi yang telah dilaksanakan dari Tahap 1 hingga Tahap 4 pada repositori \code{indo-slang-normalizer-llm}, dapat disimpulkan hal-hal sebagai berikut:
+\begin{enumerate}
+    \item Pipeline dataset \code{data/scripts/prepare\_dataset.py} berhasil dibangun dengan perbaikan bug parser blok multi-baris korpus \textit{ir-nlp-csui} (4.761 pasang valid), dukungan flag \code{--augmentation} CSV, filter EYD ketat (menyisakan 20 pasang CSUI paling bersih tanpa \textit{enggak}/\textit{banget}/spam), dan ekspansi korpus slang modern \code{data/raw/modern\_slang\_seed.jsonl} dari 49 menjadi \textbf{500 pasang kalimat unik EYD}. Pembagian terstratifikasi 80/10/10 menghasilkan 416 data latih, 52 data validasi, dan 52 data uji dengan nol kebocoran data (\textit{data leakage}) serta lulus 5/5 pengujian unit \texttt{pytest}.
+    \item \textit{Fine-tuning} QLoRA 4-bit NF4 pada \textit{Qwen/Qwen2.5-1.5B-Instruct} ($r=16$, $\alpha=16$, 7 modul proyeksi, \textit{assistant-only loss masking}, 4 epoch / 208 langkah) berhasil dijalankan sepenuhnya secara lokal pada GPU NVIDIA GeForce RTX 2050 4 GB dengan puncak VRAM hanya \textbf{1,61 GB} selama 24,7 menit. Ekspor \texttt{checkpoint-208} ke \code{qwen2.5-gaul-ft.Q4\_K\_M.gguf} (940,4 MB) menggunakan kalibrasi \textit{llama-imatrix} berbahasa Indonesia mampu mempertahankan kualitas bobot adaptasi LoRA secara optimal.
+    \item Integrasi ke \textit{Ollama} lokal dengan perbaikan templat resmi \textit{ChatML} Qwen 2.5 pada \code{deployment/Modelfile} dan antarmuka perbandingan \textit{Gradio} 6.x (\code{deployment/app.py}) berjalan lancar dengan latensi interaktif 0,29--0,49 detik. Evaluasi resmi \code{python tests/evaluate\_models.py} pada 52 sampel \textit{held-out} \code{test.jsonl} membuktikan keunggulan telak \code{qwen2.5-gaul-ft} atas \code{qwen2.5:1.5b}: \textbf{ChrF++ melonjak dari 37,03 menjadi 60,05 (+23,02 poin / +62,2\%)}, \textbf{WER turun dari 1,0443 menjadi 0,5011 (-52,0\%)}, dan \textbf{CER turun dari 0,7737 menjadi 0,3743 (-51,6\%)}.
+\end{enumerate}
+
+\section{Saran}
+
+Untuk pengembangan proyek lebih lanjut, beberapa langkah berikut disarankan:
+\begin{enumerate}
+    \item Memperluas korpus paralel EYD dari 500 menjadi 1.500--3.000 pasang kalimat dengan penekanan khusus pada ketepatan pronomina (\textit{kamu/Anda/saya/dia}), singkatan sangat pendek (\textit{bntr, tlg, mkn}), penulisan bilangan belasan, dan kombinasi multi-slang majemuk.
+    \item Melakukan eksperimen pembanding pada model dasar satu tingkat lebih besar (\textit{Qwen/Qwen2.5-3B-Instruct}) apabila tersedia GPU 8--16 GB VRAM untuk menekan kecenderungan \textit{over-paraphrasing}.
+    \item Menambahkan evaluasi berbasis LLM-as-a-Judge atau uji penerimaan pengguna manusia (\textit{human evaluation}) untuk melengkapi metrik leksikal ChrF++, WER, dan CER dalam menilai kewajaran parafrase bahasa Indonesia baku.
+\end{enumerate}

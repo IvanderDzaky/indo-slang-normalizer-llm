@@ -1,0 +1,79 @@
+\chapter{Pendahuluan}
+
+\section{Latar Belakang}
+
+Pertumbuhan komunikasi digital melalui media sosial dan aplikasi pesan instan di Indonesia melahirkan variasi ragam bahasa tidak baku yang sangat dinamis. Pengguna secara luas memakai singkatan penghilangan vokal klasik (seperti \textit{yg}, \textit{gbs}, \textit{udh}, \textit{mkn}, \textit{gpp}, \textit{dgn}), slang generasi muda 2024--2026 (seperti \textit{yapping}, \textit{gacor}, \textit{spill}, \textit{red flag}, \textit{fomo}, \textit{ghosting}, \textit{burnout}, \textit{healing}), pemanjangan huruf, pengulangan berbasis angka (\textit{temen2}, \textit{diam2}), serta campur kode (\textit{code-switching}) Indonesia--Inggris (seperti \textit{meeting di-reschedule}, \textit{loker remote legit}, \textit{deadline submit}). Di sisi lain, komunikasi akademik, administrasi pemerintahan, korespondensi bisnis, serta prapemrosesan sistem pemrosesan bahasa alami (\textit{Natural Language Processing}) menuntut kalimat baku sesuai Ejaan Bahasa Indonesia yang Disempurnakan Edisi Kelima (EYD V) \citep{badanbahasa2022eyd}.
+
+Pendekatan normalisasi leksikal konvensional berbasis kamus statis atau korpus komentar media sosial lama seperti \textit{ir-nlp-csui} \citep{barik2019normalization} memiliki keterbatasan mendasar. Pertama, kamus statis tidak mampu memahami makna kontekstual pada kalimat majemuk dan cepat usang terhadap kosakata gaul baru. Kedua, korpus normalisasi leksikal lama cenderung berfokus pada pemetaan kata-per-kata dalam huruf kecil yang masih mempertahankan ragam cakapan (misalnya \textit{enggak} dan \textit{banget}) serta artefak media sosial (\texttt{[mention]}, spam iklan). Sementara itu, \textit{Large Language Model} (LLM) instruksional berukuran ringan seperti \textit{Qwen2.5-1.5B-Instruct} \citep{qwen2024qwen25} memang memiliki pemahaman dasar bahasa Indonesia, tetapi dalam kondisi \textit{zero-shot} sering kali membiarkan singkatan tetap tidak berubah, salah menafsirkan slang modern, atau memberikan jawaban percakapan panjang alih-alih kalimat baku langsung.
+
+Selain aspek akurasi, ketergantungan pada API LLM komersial berbasis awan menimbulkan isu biaya berulang, latensi jaringan, dan privasi teks pengguna. Oleh karena itu, dibutuhkan sistem normalisasi bahasa gaul ke bahasa Indonesia baku yang (1) diadaptasi secara khusus melalui \textit{fine-tuning} efisien memori menggunakan \textit{Quantized Low-Rank Adaptation} (QLoRA) 4-bit \citep{dettmers2023qlora}, (2) dilatih pada dataset EYD yang bersih dan bebas kebocoran data, serta (3) dikemas ke format kuantisasi GGUF agar dapat dijalankan sepenuhnya secara lokal menggunakan \textit{Ollama} dan antarmuka perbandingan \textit{Gradio}.
+
+\section{Perumusan Masalah}
+
+Berdasarkan latar belakang tersebut, rumusan masalah pada tugas ini adalah sebagai berikut.
+\begin{enumerate}
+    \item Bagaimana menyusun pipeline dataset normalisasi bahasa Indonesia yang menggabungkan korpus klasik \textit{ir-nlp-csui} dan korpus slang modern 2024--2026 berstandar EYD secara bersih, terstratifikasi 80/10/10, dan bebas \textit{data leakage}?
+    \item Bagaimana melakukan \textit{fine-tuning} QLoRA 4-bit pada \textit{Qwen/Qwen2.5-1.5B-Instruct} agar efisien pada GPU berkapasitas VRAM terbatas (4 GB) dan mengekspornya ke format GGUF \texttt{Q4\_K\_M} tanpa kehilangan kualitas adaptasi LoRA?
+    \item Seberapa besar peningkatan performa model \textit{fine-tuning} (\path{qwen2.5-gaul-ft}) dibandingkan model dasar (\path{qwen2.5:1.5b}) pada data uji \textit{held-out} berdasarkan metrik ChrF++, WER, CER, serta pengujian kualitatif langsung pada Ollama dan Gradio?
+\end{enumerate}
+
+Ruang lingkup pekerjaan dibatasi pada normalisasi tingkat kalimat bahasa Indonesia (singkatan klasik, slang modern 2024--2026, variasi ejaan, dan campur kode ID--EN), penggunaan model dasar \textit{Qwen/Qwen2.5-1.5B-Instruct}, adaptasi parameter memakai QLoRA 4-bit NF4, penyajian lokal melalui Ollama, serta antarmuka perbandingan Gradio.
+
+\section{Tujuan}
+
+Tujuan pelaksanaan proyek ini adalah:
+\begin{enumerate}
+    \item Membangun korpus slang modern EYD sebanyak 500 pasang kalimat unik dan pipeline \code{data/scripts/prepare\_dataset.py} yang menyaring noise korpus \textit{ir-nlp-csui}, mendukung augmentasi CSV, serta menghasilkan split \textit{ChatML} tervalidasi \texttt{pytest};
+    \item Melatih model QLoRA 4-bit \textit{Qwen2.5-1.5B-Instruct} secara lokal (serta menyediakan notebook Google Colab T4 yang kompatibel TRL terbaru), memvisualisasikan kurva \textit{training/validation loss}, dan mengekspor bobot terkuantisasi \texttt{qwen2.5-gaul-ft.Q4\_K\_M.gguf} berkalibrasi \textit{llama-imatrix};
+    \item Mengintegrasikan model ke layanan \textit{Ollama} lokal dengan templat \textit{ChatML} Qwen 2.5 dan UI perbandingan \textit{Gradio} 6.x, lalu mengevaluasi peningkatan kinerja secara objektif menggunakan ChrF++, WER, CER, dan analisis kesalahan.
+\end{enumerate}
+
+\section{Hipotesis}
+
+Penyetelan halus QLoRA 4-bit dengan \textit{assistant-only loss masking} pada dataset yang konsisten EYD diperkirakan akan meningkatkan skor ChrF++ secara signifikan sekaligus menekan WER dan CER dibandingkan model dasar \textit{zero-shot} \texttt{qwen2.5:1.5b}. Selain itu, penyaringan ketat target tidak baku dari korpus \textit{ir-nlp-csui} serta kalibrasi \textit{importance matrix} (\textit{imatrix}) saat kuantisasi \texttt{Q4\_K\_M} diperkirakan mencegah degradasi gaya EYD maupun distorsi bobot LoRA pada model berukuran 1,5 miliar parameter.
+
+\section{Pembagian Peran dan Alur Kolaborasi Tim}
+
+Proyek dikembangkan secara kolaboratif pada repositori GitHub \url{https://github.com/IvanderDzaky/indo-slang-normalizer-llm} mengikuti aturan branch per peran dan tinjauan melalui \textit{Pull Request} (PR) ke \texttt{main}. Rincian pembagian peran anggota kelompok disajikan pada Tabel \ref{tab:pembagian-tim}, sedangkan alur serah terima antartahap dirangkum pada Tabel \ref{tab:alur-tahap}.
+
+\begin{table}[H]
+\centering
+\caption{Pembagian peran dan fokus artefak anggota kelompok}
+\label{tab:pembagian-tim}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|C{0.65cm}|L{2.75cm}|L{2.45cm}|L{2.75cm}|X|}
+\hline
+\textbf{No} & \textbf{Nama \& NIM} & \textbf{Peran} & \textbf{Branch} & \textbf{Keluaran Utama} \\
+\hline
+1 & Ivander Dzaky Khairullah (103012300174) & Prompt Engineer \& Model Architect & \path{feat/model-architecture} & \path{configs/model_config.yaml}, unit test ChatML, konfigurasi LoRA \\
+\hline
+2 & Muhammad Ragil (103012300015) & Data Pipeline \& Training Engineer & \path{feat/dataset-training} & 500 seed EYD, \path{prepare_dataset.py}, QLoRA v2, \path{loss_curve.png}, GGUF \texttt{Q4\_K\_M} \\
+\hline
+3 & Ahmad Rifqy Khalid (103012400374) & Deployment \& UI Engineer & \path{feat/deployment-ui} & \path{deployment/Modelfile} ChatML, UI Gradio 6.x \path{app.py}, \path{TROUBLESHOOTING.md} \\
+\hline
+4 & Silmi Sila Nia Uma (103012430070) & Documentation \& Evaluation Engineer & \path{docs/evaluation-report} & Evaluasi ChrF++, WER, CER, \path{docs/evaluation_report.md}, aset visual, \path{README.md} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Ringkasan tahapan pengerjaan dan Pull Request yang digabung ke \texttt{main}}
+\label{tab:alur-tahap}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{|C{1.3cm}|L{2.7cm}|L{2.8cm}|X|}
+\hline
+\textbf{Tahap} & \textbf{Pull Request} & \textbf{Penanggung Jawab} & \textbf{Ringkasan Pencapaian} \\
+\hline
+Tahap 1 & PR \#1 (\textit{Merged}) & Ivander Dzaky Khairullah & Perancangan prompt baku, konfigurasi LoRA, unit test, dan kerangka notebook \\
+\hline
+Tahap 2 & PR \#2 (\textit{Merged}) & Muhammad Ragil & 14 commit bertahap: ekspansi 500 seed EYD, filter CSUI, training QLoRA v2, GGUF \textit{imatrix} \\
+\hline
+Tahap 3 & PR \#3 (\textit{Merged}) & Ahmad Rifqy Khalid & 4 commit: perbaikan templat ChatML \code{Modelfile}, UI Gradio 6.x, verifikasi browser \& Ollama \\
+\hline
+Tahap 4 & PR \#4 (\textit{Merged}) & Silmi Sila Nia Uma & 4 commit: evaluasi resmi 52 sampel Ollama, grafik benchmark, screenshot, laporan evaluasi \\
+\hline
+\end{tabularx}
+\end{table}
