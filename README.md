@@ -12,6 +12,7 @@ Proyek NLP lokal untuk menormalisasi kalimat bahasa gaul, singkatan chat, slang 
 > - Panduan kolaborasi branch, checklist tiap peran, dan alur serah terima tim: [docs/WORKFLOW.md](docs/WORKFLOW.md)
 > - Laporan evaluasi kuantitatif & kualitatif lengkap: [docs/evaluation_report.md](docs/evaluation_report.md)
 > - Laporan akhir resmi PDF (LaTeX/MiKTeX): [laporan/Laporan PDF](laporan/Laporan-tugas-generative-ai-fine-tuning-qwen-2-5-1-5b-dengan-qlora-4-bit-untuk-normalisasi-bahasa-gaul-ke-bahasa-indonesia-baku-sesuai-eyd.pdf) (sumber: [`laporan/main.tex`](laporan/main.tex))
+> - Deck presentasi akademik 16:9 (12 menit, HTML + PDF): [presentasi/Presentasi PDF](presentasi/Presentasi-Normalisasi-Bahasa-Gaul-Qwen25-QLoRA.pdf) (interaktif: [`presentasi/index.html`](presentasi/index.html))
 > - Panduan instalasi lokal & troubleshooting Ollama/Gradio: [deployment/TROUBLESHOOTING.md](deployment/TROUBLESHOOTING.md)
 
 ## Daftar Isi
@@ -70,11 +71,18 @@ laporan/
   Laporan-tugas-...-eyd.pdf       Laporan akhir PDF hasil kompilasi MiKTeX (pdflatex + bibtex)
 notebooks/
   finetune_qwen25_qlora.ipynb     Notebook training QLoRA Unsloth & ekspor GGUF untuk Google Colab T4
+presentasi/
+  upgrade-plan.md                 Rencana praproduksi editorial, design tokens, dan storyboard 12 menit
+  index.html                      Deck presentasi akademik 16:9 interaktif (keyboard + catatan pembicara)
+  Presentasi-...-QLoRA.pdf        Deck presentasi PDF 16:9 (12 slide, terverifikasi Visual QA 100%)
+  assets/                         Logo resmi Tel-U, grafik 300 DPI, diagram SVG, ikon Lucide, dan screenshot
 tests/
   test_prompt_and_model.py        Unit test validasi config, seed, dan skema ChatML
   evaluate_models.py              Skrip evaluasi otomatis ChrF++, WER, dan CER via API Ollama
 tools/
   build_report.py                 Skrip kompilasi otomatis laporan LaTeX ke PDF melalui MiKTeX
+  generate_slide_assets.py        Generator aset visual 300 DPI & diagram SVG untuk deck presentasi
+  export_slides_pdf.py            Skrip ekspor deck HTML 16:9 ke PDF melalui Playwright Chromium
 requirements.txt                  Daftar dependensi Python proyek
 ```
 

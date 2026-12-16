@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 356" width="1680" height="356">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#434B59"/>
+    </marker>
+    <marker id="arrow-accent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B51A2B"/>
+    </marker>
+  </defs>
+
+  <rect width="1680" height="356" fill="#F7F5F0"/>
+
+  <!-- Shared Config Backbone Bar -->
+  <rect x="24" y="274" width="1632" height="62" rx="10" fill="#EFECE5" stroke="#DCD5C8" stroke-width="1.5"/>
+  <text x="52" y="311" font-family="IBM Plex Mono, Consolas, monospace" font-size="16" font-weight="700" fill="#B51A2B">configs/model_config.yaml:</text>
+  <text x="336" y="311" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16" fill="#434B59">System Prompt EYD, Qwen2.5-1.5B-Instruct, LoRA r=16/α=16 (7 modul), temp=0.1, top_p=0.9</text>
+
+  <!-- Vertical connector ticks -->
+  <line x1="152" y1="242" x2="152" y2="274" stroke="#DCD5C8" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="428" y1="242" x2="428" y2="274" stroke="#DCD5C8" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="704" y1="242" x2="704" y2="274" stroke="#DCD5C8" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="980" y1="242" x2="980" y2="274" stroke="#B51A2B" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="1256" y1="242" x2="1256" y2="274" stroke="#DCD5C8" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="1532" y1="242" x2="1532" y2="274" stroke="#DCD5C8" stroke-width="1.5" stroke-dasharray="4 4"/>
+
+  <!-- Stage 1 -->
+  <g transform="translate(24, 18)">
+    <rect width="256" height="224" rx="12" fill="#FFFFFF" stroke="#DCD5C8" stroke-width="1.5"/>
+    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="#5F6878">01</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="#141923">Korpus Sumber</text>
+    <line x1="22" y1="92" x2="234" y2="92" stroke="#DCD5C8" stroke-width="1"/>
+    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#434B59">500 seed EYD</text>
+    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#434B59">ir-nlp-csui (4.761)</text>
+  </g>
+
+  <line x1="280" y1="130" x2="298" y2="130" stroke="#434B59" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 2 -->
+  <g transform="translate(300, 18)">
+    <rect width="256" height="224" rx="12" fill="#FFFFFF" stroke="#DCD5C8" stroke-width="1.5"/>
+    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="#5F6878">02</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="#141923">Filter &amp; Split</text>
+    <line x1="22" y1="92" x2="234" y2="92" stroke="#DCD5C8" stroke-width="1"/>
+    <text x="22" y="128" font-family="IBM Plex Mono, Consolas, monospace" font-size="14.5" fill="#141923">prepare_dataset.py</text>
+    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#434B59">Stratified 80/10/10</text>
+    <text x="22" y="188" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="#5F6878">0 overlap</text>
+  </g>
+
+  <line x1="556" y1="130" x2="574" y2="130" stroke="#434B59" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 3 -->
+  <g transform="translate(576, 18)">
+    <rect width="256" height="224" rx="12" fill="#FFFFFF" stroke="#DCD5C8" stroke-width="1.5"/>
+    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="#5F6878">03</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="#141923">ChatML JSONL</text>
+    <line x1="22" y1="92" x2="234" y2="92" stroke="#DCD5C8" stroke-width="1"/>
+    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#434B59">416/52/52 baris</text>
+    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#434B59">Maks. 144 token</text>
+    <text x="22" y="188" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="#5F6878">pytest 5/5</text>
+  </g>
+
+  <line x1="832" y1="130" x2="850" y2="130" stroke="#B51A2B" stroke-width="2.2" marker-end="url(#arrow-accent)"/>
+
+  <!-- Stage 4 (Accent Focus) -->
+  <g transform="translate(852, 18)">
+    <rect width="256" height="224" rx="12" fill="#F8E8EA" stroke="#B51A2B" stroke-width="2"/>
+    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="#B51A2B">04</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="#141923">QLoRA 4-Bit</text>
+    <line x1="22" y1="92" x2="234" y2="92" stroke="#B51A2B" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#141923">NF4 bf16, 4 epoch</text>
+    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#141923">Assistant masking</text>
+    <rect x="22" y="176" width="182" height="30" rx="6" fill="#B51A2B"/>
+    <text x="32" y="196" font-family="IBM Plex Mono, Consolas, monospace" font-size="13.5" font-weight="700" fill="#FFFFFF">VRAM 1,61GB, 24,7m</text>
+  </g>
+
+  <line x1="1108" y1="130" x2="1126" y2="130" stroke="#434B59" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 5 -->
+  <g transform="translate(1128, 18)">
+    <rect width="256" height="224" rx="12" fill="#FFFFFF" stroke="#DCD5C8" stroke-width="1.5"/>
+    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="#5F6878">05</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="#141923">GGUF Imatrix</text>
+    <line x1="22" y1="92" x2="234" y2="92" stroke="#DCD5C8" stroke-width="1"/>
+    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#434B59">Merge step-208</text>
+    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#434B59">Q4_K_M+imatrix</text>
+    <text x="22" y="188" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="#5F6878">940,4MB</text>
+  </g>
+
+  <line x1="1384" y1="130" x2="1402" y2="130" stroke="#434B59" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Stage 6 -->
+  <g transform="translate(1404, 18)">
+    <rect width="252" height="224" rx="12" fill="#FFFFFF" stroke="#DCD5C8" stroke-width="1.5"/>
+    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="#5F6878">06</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="#141923">Ollama &amp; UI</text>
+    <line x1="22" y1="92" x2="230" y2="92" stroke="#DCD5C8" stroke-width="1"/>
+    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#434B59">Modelfile ChatML</text>
+    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="#434B59">Gradio 6.x</text>
+    <text x="22" y="188" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="#5F6878">ChrF++/WER/CER</text>
+  </g>
+</svg>

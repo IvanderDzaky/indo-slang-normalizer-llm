@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 720" width="640" height="720">
+  <defs>
+    <marker id="c-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#B51A2B"/>
+    </marker>
+  </defs>
+
+  <rect width="640" height="720" rx="20" fill="#EFECE5" stroke="#DCD5C8" stroke-width="1.5"/>
+
+  <text x="36" y="48" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" letter-spacing="1.2" fill="#5F6878">ALUR TRANSFORMASI TEKS</text>
+
+  <!-- Input Card -->
+  <g transform="translate(36, 76)">
+    <rect width="568" height="190" rx="14" fill="#FFFFFF" stroke="#DCD5C8" stroke-width="1.5"/>
+    <text x="24" y="36" font-family="IBM Plex Mono, Consolas, monospace" font-size="13.5" font-weight="700" fill="#5F6878">INPUT GAUL / SINGKATAN</text>
+
+    <rect x="24" y="56" width="520" height="50" rx="8" fill="#F7F5F0" stroke="#DCD5C8" stroke-width="1"/>
+    <text x="42" y="87" font-family="IBM Plex Mono, Consolas, monospace" font-size="17.5" fill="#141923">"gw gbs ikut kls bsk"</text>
+
+    <rect x="24" y="118" width="520" height="50" rx="8" fill="#F7F5F0" stroke="#DCD5C8" stroke-width="1"/>
+    <text x="42" y="149" font-family="IBM Plex Mono, Consolas, monospace" font-size="17.5" fill="#141923">"dia yapping mulu dari tadi"</text>
+  </g>
+
+  <line x1="320" y1="266" x2="320" y2="314" stroke="#B51A2B" stroke-width="2.5" marker-end="url(#c-arrow)"/>
+
+  <!-- Model Engine Pill -->
+  <g transform="translate(56, 320)">
+    <rect width="528" height="110" rx="14" fill="#141923"/>
+    <text x="264" y="46" text-anchor="middle" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">Qwen2.5-1.5B + QLoRA 4-Bit</text>
+    <text x="264" y="80" text-anchor="middle" font-family="IBM Plex Mono, Consolas, monospace" font-size="14.5" fill="#E6B8BE">ChatML, GGUF Q4_K_M, Ollama Lokal</text>
+  </g>
+
+  <line x1="320" y1="430" x2="320" y2="478" stroke="#B51A2B" stroke-width="2.5" marker-end="url(#c-arrow)"/>
+
+  <!-- Output Card -->
+  <g transform="translate(36, 484)">
+    <rect width="568" height="196" rx="14" fill="#FFFFFF" stroke="#B51A2B" stroke-width="1.8"/>
+    <text x="24" y="36" font-family="IBM Plex Mono, Consolas, monospace" font-size="13.5" font-weight="700" fill="#B51A2B">OUTPUT BAKU (EYD V)</text>
+
+    <rect x="24" y="56" width="520" height="52" rx="8" fill="#F8E8EA"/>
+    <text x="42" y="88" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="17.5" font-weight="600" fill="#141923">"Saya tidak bisa mengikuti kelas besok."</text>
+
+    <rect x="24" y="120" width="520" height="52" rx="8" fill="#F8E8EA"/>
+    <text x="42" y="152" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="17.5" font-weight="600" fill="#141923">"Dia terus-terusan berbicara sejak tadi."</text>
+  </g>
+</svg>
