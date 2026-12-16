@@ -70,7 +70,49 @@ requirements.txt                  Daftar dependensi Python proyek
 
 ## Dataset & Hasil Evaluasi
 
-*(Bagian statistik dataset, kurva loss, dan benchmark kuantitatif ditambahkan pada commit berikutnya.)*
+### Komposisi Dataset Final
+
+Pipeline `data/scripts/prepare_dataset.py` menggabungkan korpus klasik `ir-nlp-csui` (dengan parser blok multi-baris `---` yang telah diperbaiki dan filter EYD ketat untuk membuang spam, `@mention`, artefak `?`, serta target non-EYD) bersama **500 pasang slang modern EYD** (`data/raw/modern_slang_seed.jsonl`) yang mencakup singkatan chat klasik, slang Gen-Z 2024–2026, *code-switching* ID–EN, dan variasi typo.
+
+| Split | CSUI Bersih | Slang Modern EYD | Total | Proporsi |
+|---|---:|---:|---:|---:|
+| `data/processed/train.jsonl` | 16 | 400 | **416** | 80,0% |
+| `data/processed/val.jsonl` | 2 | 50 | **52** | 10,0% |
+| `data/processed/test.jsonl` | 2 | 50 | **52** | 10,0% |
+| **Total (bebas duplikat & *data leakage*)** | **20** | **500** | **520** | **100,0%** |
+
+- Rata-rata panjang kalimat: **58,4 karakter** (informal: 50,8; formal: 66,0).
+- Overlap `source` antar `train`, `val`, dan `test`: **`0`**.
+
+### Kurva Training & Validation Loss
+
+Fine-tuning QLoRA 4-bit dijalankan pada `Qwen/Qwen2.5-1.5B-Instruct` (`r=16`, `lora_alpha=16`, `lora_dropout=0`, 7 `target_modules`, `lr=1.2e-4` cosine, 4 epoch / 208 step, *assistant-only loss masking*, puncak VRAM 1,61 GB pada RTX 2050 `bf16`):
+
+![Kurva Training vs Validation Loss Qwen 2.5 1.5B QLoRA](docs/assets/loss_curve.png)
+
+### Evaluasi Kuantitatif pada Held-Out `test.jsonl` (52 Sampel)
+
+Evaluasi dilakukan menggunakan `sacrebleu` (**ChrF++**) dan `jiwer` (**WER** / **CER**) dengan `temperature=0.1` dan `top_p=0.9` sesuai `configs/model_config.yaml`:
+
+| Model | ChrF++ (lebih tinggi lebih baik) | WER (lebih rendah lebih baik) | CER (lebih rendah lebih baik) | Peningkatan vs Base |
+|---|---:|---:|---:|---|
+| `Qwen/Qwen2.5-1.5B-Instruct` (Base) | `36.12` | `0.9867` | `0.6779` | Baseline |
+| `qwen2.5-gaul-ft` (`Q4_K_M` + `imatrix`) | **`59.05`** | **`0.5144`** | **`0.3811`** | **+22,93 ChrF++ \| -47,9% WER \| -43,8% CER** |
+
+### Contoh Normalisasi Kualitatif (`qwen2.5-gaul-ft.Q4_K_M.gguf`)
+
+| Kategori | Input Informal | Output Model Fine-Tuned |
+|---|---|---|
+| Singkatan klasik | `gpp, nnti aja kita bahas dgn tim` | `Tidak apa-apa, nanti saja kita berbincang dengan tim.` |
+| Slang Gen-Z | `dia yapping mulu dari tadi` | `Dia terus berbicara tanpa henti sejak tadi.` |
+| Slang & *code-switching* | `info loker remote yg legit dong buat fresh graduate` | `Tolong beri tahu saya informasi lowongan kerja jarak jauh yang sah untuk lulusan baru.` |
+| Kalimat *unseen* | `klo lu udh mkn siang, tlg kabarin gw skrg ya` | `Jika Anda sudah makan siang, tolong beri tahu saya sekarang.` |
+| Kalimat *unseen* | `dia nge-ghosting gw padahal kemaren udah janji mau meet up` | `Dia berhenti menghubungi saya tanpa menyampaikan alasan padahal kemarin sudah berjanji akan bertemu.` |
+
+> [!TIP]
+> **Unduh Model Fine-Tuned (`qwen2.5-gaul-ft.Q4_K_M.gguf`, 940,4 MB):**  
+> File `.gguf` tidak disimpan di GitHub (diabaikan `.gitignore`) dan tersedia di Google Drive tim:  
+> [Unduh `qwen2.5-gaul-ft.Q4_K_M.gguf` via Google Drive](https://drive.google.com/file/d/1Acty4zS3OucnTrdn48l80anDe-5_5anI/view?usp=drivesdk)
 
 ## Panduan Replikasi Step-by-Step
 
