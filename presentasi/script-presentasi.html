@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Script Presentasi 12 Menit — Normalisasi Bahasa Gaul Qwen 2.5 1.5B QLoRA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F7F5F0;
+      --bg-surface: #EFECE5;
+      --bg-white: #FFFFFF;
+      --border-subtle: #DCD5C8;
+      --border-strong: #C4BBA9;
+      --ink-primary: #141923;
+      --ink-secondary: #434B59;
+      --ink-muted: #5F6878;
+      --accent-primary: #B51A2B;
+      --accent-soft: #F8E8EA;
+      --sp1: #B51A2B;
+      --sp1-bg: #F8E8EA;
+      --sp2: #1E3A5F;
+      --sp2-bg: #E8EEF5;
+      --sp3: #1E5A47;
+      --sp3-bg: #E6F2EE;
+      --sp4: #8A4F16;
+      --sp4-bg: #F6ECE1;
+      --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Consolas', monospace;
+      --script-size: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    code, .mono {
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    code {
+      font-size: 0.88em;
+      background: var(--bg-surface);
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
+    }
+
+    /* Sticky Top Control Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(247, 245, 240, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-btn {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-white);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .filter-btn.active {
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #F7F5F0;
+    }
+
+    .filter-btn.active[data-speaker="sp1"] { background: var(--sp1); border-color: var(--sp1); }
+    .filter-btn.active[data-speaker="sp2"] { background: var(--sp2); border-color: var(--sp2); }
+    .filter-btn.active[data-speaker="sp3"] { background: var(--sp3); border-color: var(--sp3); }
+    .filter-btn.active[data-speaker="sp4"] { background: var(--sp4); border-color: var(--sp4); }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .timer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink-primary);
+      color: #F7F5F0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .ctrl-btn {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-white);
+      color: var(--ink-primary);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .ctrl-btn:hover {
+      background: var(--bg-surface);
+    }
+
+    .ctrl-btn-accent {
+      background: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .ctrl-btn-accent:hover {
+      background: #8C1220;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 24px 72px 24px;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: var(--bg-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      padding: 36px 40px;
+      margin-bottom: 28px;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 24px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand-lockup img {
+      height: 54px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-divider {
+      width: 1.5px;
+      height: 40px;
+      background: var(--border-strong);
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent-primary);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 3.6vw, 40px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+
+    .hero-desc {
+      font-size: 16.5px;
+      color: var(--ink-secondary);
+      max-width: 860px;
+    }
+
+    /* 4-Speaker Equal Allocation Matrix */
+    .allocation-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 26px;
+    }
+
+    .sp-card {
+      background: var(--bg-canvas);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s;
+    }
+
+    .sp-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink-primary);
+    }
+
+    .sp-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+      width: 100%;
+    }
+
+    .sp1-badge { background: var(--sp1-bg); color: var(--sp1); }
+    .sp2-badge { background: var(--sp2-bg); color: var(--sp2); }
+    .sp3-badge { background: var(--sp3-bg); color: var(--sp3); }
+    .sp4-badge { background: var(--sp4-bg); color: var(--sp4); }
+
+    .sp-name {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+
+    .sp-nim {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .sp-scope {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .sp-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      white-space: nowrap;
+    }
+
+    /* Visual 12-Minute Timeline Bar */
+    .timeline-wrap {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .timeline-label {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 8px;
+    }
+
+    .timeline-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      height: 14px;
+    }
+
+    .t-seg {
+      border-radius: 999px;
+      height: 100%;
+    }
+
+    .t-sp1 { background: var(--sp1); }
+    .t-sp2 { background: var(--sp2); }
+    .t-sp3 { background: var(--sp3); }
+    .t-sp4 { background: var(--sp4); }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 34px 0 18px 0;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Speaker Block Banner */
+    .speaker-divider {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 22px;
+      border-radius: 12px;
+      margin: 28px 0 16px 0;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .speaker-divider.sp1 { background: var(--sp1-bg); color: var(--sp1); border: 1px solid rgba(181, 26, 43, 0.25); }
+    .speaker-divider.sp2 { background: var(--sp2-bg); color: var(--sp2); border: 1px solid rgba(30, 58, 95, 0.25); }
+    .speaker-divider.sp3 { background: var(--sp3-bg); color: var(--sp3); border: 1px solid rgba(30, 90, 71, 0.25); }
+    .speaker-divider.sp4 { background: var(--sp4-bg); color: var(--sp4); border: 1px solid rgba(138, 79, 22, 0.25); }
+
+    /* Slide Script Card */
+    .script-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 26px 30px;
+      margin-bottom: 18px;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .script-card.is-live {
+      border: 2px solid var(--accent-primary);
+      box-shadow: 0 10px 30px rgba(181, 26, 43, 0.12);
+    }
+
+    .script-card.hidden,
+    .speaker-divider.hidden {
+      display: none;
+    }
+
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-meta-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slide-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--ink-primary);
+      color: #F7F5F0;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .owner-tag {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .time-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .slide-link {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      padding: 4px 10px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      background: var(--bg-canvas);
+    }
+
+    .slide-link:hover {
+      border-color: var(--ink-primary);
+      color: var(--ink-primary);
+    }
+
+    .card-slide-title {
+      font-family: var(--font-display);
+      font-size: 23px;
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--ink-primary);
+      margin-bottom: 14px;
+    }
+
+    .cue-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+    }
+
+    .cue-box strong {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-primary);
+      margin-right: 6px;
+    }
+
+    .spoken-text {
+      font-size: var(--script-size);
+      line-height: 1.72;
+      color: var(--ink-primary);
+    }
+
+    .spoken-text p + p {
+      margin-top: 12px;
+    }
+
+    .handover-box {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(181, 26, 43, 0.25);
+      font-size: 15.5px;
+      color: #6B101A;
+    }
+
+    .handover-box strong {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-right: 6px;
+    }
+
+    /* Q&A Section */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .qa-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .qa-q {
+      font-family: var(--font-display);
+      font-size: 18.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--ink-primary);
+    }
+
+    .qa-a {
+      font-size: 15.5px;
+      line-height: 1.58;
+      color: var(--ink-secondary);
+    }
+
+    /* Footer */
+    .page-footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 960px) {
+      .allocation-grid { grid-template-columns: repeat(2, 1fr); }
+      .qa-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .allocation-grid { grid-template-columns: 1fr; }
+      .hero { padding: 24px 20px; }
+      .script-card { padding: 20px; }
+    }
+
+    @media print {
+      .topbar, .slide-link { display: none !important; }
+      body { background: #FFFFFF; }
+      .container { max-width: 100%; padding: 0; }
+      .hero, .script-card, .qa-card { break-inside: avoid; border-color: #CCCCCC; }
+      .script-card.hidden, .speaker-divider.hidden { display: block !important; }
+      .speaker-divider.hidden { display: flex !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar" aria-label="Kontrol Script Presentasi">
+    <div class="topbar-inner">
+      <div class="filter-group" role="tablist" aria-label="Filter Pembicara">
+        <button type="button" class="filter-btn active" data-speaker="all">Semua (12 Slide · 12:00)</button>
+        <button type="button" class="filter-btn" data-speaker="sp1">01 Ivander (S1–S3)</button>
+        <button type="button" class="filter-btn" data-speaker="sp2">02 Ragil (S4–S6)</button>
+        <button type="button" class="filter-btn" data-speaker="sp3">03 Silmi (S7–S9)</button>
+        <button type="button" class="filter-btn" data-speaker="sp4">04 Rifqy (S10–S12)</button>
+      </div>
+
+      <div class="controls-group">
+        <span class="timer-pill" id="timer-display" title="Waktu latihan berjalan">00:00 / 12:00</span>
+        <button type="button" class="ctrl-btn ctrl-btn-accent" id="btn-timer">Mulai Timer</button>
+        <button type="button" class="ctrl-btn" id="btn-reset">Reset</button>
+        <button type="button" class="ctrl-btn" id="btn-font-dec" title="Perkecil teks">A-</button>
+        <button type="button" class="ctrl-btn" id="btn-font-inc" title="Perbesar teks">A+</button>
+        <button type="button" class="ctrl-btn" onclick="window.print()">Cetak</button>
+        <a class="ctrl-btn" href="index.html" target="_blank" rel="noopener">Buka Deck 16:9</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero & Equal Split Overview -->
+    <section class="hero">
+      <div class="hero-top">
+        <div class="brand-lockup">
+          <img src="assets/logos/tel-u-logo.png" alt="Logo Resmi Universitas Telkom" />
+          <div class="brand-divider"></div>
+          <div>
+            <div class="brand-name">Universitas Telkom</div>
+            <div class="brand-sub">S1 Informatika · Fakultas Informatika · Mata Kuliah Generative AI</div>
+          </div>
+        </div>
+        <div class="mono" style="font-size: 13px; color: var(--ink-muted); text-align: right;">
+          Dosen: <strong>Dr. Aditya Firman Ihsan, S.Si., M.Si.</strong><br />
+          Target Durasi: <strong>12:00 (3:00 per Anggota)</strong>
+        </div>
+      </div>
+
+      <div class="hero-kicker">Naskah Bicara Presentasi Terbagi Merata · 4 Pembicara × 3 Slide</div>
+      <h1>Fine-Tuning Qwen 2.5 1.5B dengan QLoRA 4-Bit untuk Normalisasi Bahasa Gaul ke EYD V</h1>
+      <p class="hero-desc">
+        Pembagian naskah disusun tepat <strong>25% per anggota</strong> (masing-masing <strong>3 slide berurutan</strong>, tepat <strong>3 menit 00 detik</strong>, dan ±380–400 kata bicara pada tempo natural ~130 kata/menit), selaras dengan peran teknis tiap anggota agar serah terima mikrofon hanya terjadi 3 kali tanpa bolak-balik.
+      </p>
+
+      <div class="allocation-grid">
+        <article class="sp-card" data-jump="sp1">
+          <div class="sp-badge sp1-badge"><span>PEMBICARA 1</span><span>00:00–03:00</span></div>
+          <div class="sp-name">Ivander Dzaky Khairullah</div>
+          <div class="sp-nim">103012300174 · Prompt &amp; Architect</div>
+          <div class="sp-scope">Pembukaan, latar belakang masalah EYD V, pilar solusi lokal, hipotesis, serta arsitektur 6 tahap &amp; PR tim.</div>
+          <div class="sp-stats"><span>S01–03 (25%)</span><span id="wc-sp1">3:00</span></div>
+        </article>
+
+        <article class="sp-card" data-jump="sp2">
+          <div class="sp-badge sp2-badge"><span>PEMBICARA 2</span><span>03:00–06:00</span></div>
+          <div class="sp-name">Muhammad Ragil</div>
+          <div class="sp-nim">103012300015 · Data &amp; Training</div>
+          <div class="sp-scope">Kurasi 500 seed EYD, perbaikan parser &amp; filter CSUI, evolusi eksperimen v1 → v2, dan pelatihan QLoRA lokal RTX 2050.</div>
+          <div class="sp-stats"><span>S04–06 (25%)</span><span id="wc-sp2">3:00</span></div>
+        </article>
+
+        <article class="sp-card" data-jump="sp3">
+          <div class="sp-badge sp3-badge"><span>PEMBICARA 3</span><span>06:00–09:00</span></div>
+          <div class="sp-name">Silmi Sila Nia Uma</div>
+          <div class="sp-nim">103012430070 · Evaluation &amp; Docs</div>
+          <div class="sp-scope">Evaluasi resmi ChrF++/WER/CER di Ollama, ablasi 7 konfigurasi + efek <code>imatrix</code>, dan uji kualitatif lintas kategori.</div>
+          <div class="sp-stats"><span>S07–09 (25%)</span><span id="wc-sp3">3:00</span></div>
+        </article>
+
+        <article class="sp-card" data-jump="sp4">
+          <div class="sp-badge sp4-badge"><span>PEMBICARA 4</span><span>09:00–12:00</span></div>
+          <div class="sp-name">Ahmad Rifqy Khalid</div>
+          <div class="sp-nim">103012400374 · Deployment &amp; UI</div>
+          <div class="sp-scope">Perbaikan ChatML <code>Modelfile</code>, demo Gradio 6.x &amp; terminal, analisis kesalahan jujur, peta jalan v3, dan penutup.</div>
+          <div class="sp-stats"><span>S10–12 (25%)</span><span id="wc-sp4">3:00</span></div>
+        </article>
+      </div>
+
+      <div class="timeline-wrap">
+        <div class="timeline-label">
+          <span>00:00 · Ivander (25%)</span>
+          <span>03:00 · Ragil (25%)</span>
+          <span>06:00 · Silmi (25%)</span>
+          <span>09:00 · Ahmad Rifqy (25%)</span>
+          <span>12:00 · Q&amp;A</span>
+        </div>
+        <div class="timeline-bar" aria-hidden="true">
+          <div class="t-seg t-sp1"></div>
+          <div class="t-seg t-sp2"></div>
+          <div class="t-seg t-sp3"></div>
+          <div class="t-seg t-sp4"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Naskah Lengkap per Slide (01–12)</h2>
+      <span class="section-sub" id="total-words-badge">Menghitung total kata...</span>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- PEMBICARA 1: IVANDER DZAKY KHAIRULLAH (SLIDE 01–03 | 3:00)   -->
+    <!-- ============================================================ -->
+    <div class="speaker-divider sp1" data-speaker="sp1">
+      <span>BAGIAN 1 · IVANDER DZAKY KHAIRULLAH (103012300174) — PROMPT ENGINEER &amp; MODEL ARCHITECT</span>
+      <span>SLIDE 01–03 · 00:00–03:00 (3 MENIT)</span>
+    </div>
+
+    <article class="script-card" data-speaker="sp1" data-start="0" data-end="50">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 01</span>
+          <span class="owner-tag sp1-badge">Ivander Dzaky K.</span>
+          <span class="time-tag">00:00–00:50 (50 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-01" target="_blank" rel="noopener">Lihat Slide 01 →</a>
+      </div>
+      <h3 class="card-slide-title">Fine-Tuning Qwen 2.5 1.5B dengan QLoRA 4-Bit untuk Normalisasi Bahasa Gaul ke EYD V</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk diagram kanan saat memberi contoh perubahan <em>"gw gbs ikut kls bsk"</em> dan <em>"dia yapping mulu dari tadi"</em> menjadi kalimat baku EYD V.</div>
+      <div class="spoken-text">
+        <p>Selamat pagi Bapak Dr. Aditya Firman Ihsan dan rekan-rekan sekalian. Perkenalkan, saya Ivander Dzaky Khairullah bersama tiga rekan tim saya: Muhammad Ragil, Silmi Sila Nia Uma, dan Ahmad Rifqy Khalid.</p>
+        <p>Pada kesempatan ini, kami akan mempresentasikan tugas mata kuliah Generative AI berjudul <strong>Fine-Tuning Qwen 2.5 1.5B dengan QLoRA 4-Bit untuk Normalisasi Bahasa Gaul ke Bahasa Indonesia Baku Sesuai EYD V</strong>.</p>
+        <p>Seperti terlihat di sisi kanan slide, tujuan kami sangat konkret: mengubah kalimat informal seperti <em>"gw gbs ikut kls bsk"</em> atau slang baru <em>"dia yapping mulu dari tadi"</em> menjadi kalimat baku sesuai EYD V secara cepat dan sepenuhnya lokal tanpa bergantung pada API berbayar. Mari kita mulai dari akar permasalahannya.</p>
+      </div>
+    </article>
+
+    <article class="script-card" data-speaker="sp1" data-start="50" data-end="115">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 02</span>
+          <span class="owner-tag sp1-badge">Ivander Dzaky K.</span>
+          <span class="time-tag">00:50–01:55 (65 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-02" target="_blank" rel="noopener">Lihat Slide 02 →</a>
+      </div>
+      <h3 class="card-slide-title">Kamus Statis dan Zero-Shot LLM Gagal Menangkap Slang 2024–2026 Sesuai EYD</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Arahkan pandangan dari kartu kiri (3 hambatan), ke kartu kanan (3 pilar solusi), lalu tekankan kotak aksen merah Hipotesis di bagian bawah.</div>
+      <div class="spoken-text">
+        <p>Mengapa normalisasi teks bahasa Indonesia masih menantang? Pertama, komunikasi digital berkembang sangat cepat—mulai dari singkatan penghilangan vokal seperti <code>gbs</code> dan <code>udh</code>, slang generasi muda 2024 hingga 2026 seperti <em>yapping</em> dan <em>gacor</em>, sampai campur kode Indonesia–Inggris. Pendekatan kamus statis cepat usang dan gagal memahami konteks kalimat.</p>
+        <p>Kedua, korpus normalisasi klasik seperti <code>ir-nlp-csui</code> masih penuh huruf kecil, kata cakapan seperti <em>enggak</em> dan <em>banget</em>, serta spam iklan media sosial. Ketiga, model LLM ringan berukuran 1,5 miliar parameter dalam mode <em>zero-shot</em> kerap membiarkan singkatan tetap utuh, sedangkan memakai API awan menimbulkan biaya berulang dan isu privasi.</p>
+        <p>Oleh sebab itu, kami merancang tiga pilar solusi lokal: membangun korpus EYD V yang bersih, mengadaptasi <code>Qwen2.5-1.5B-Instruct</code> dengan QLoRA 4-bit pada GPU 4 GB, dan menyajikannya lokal melalui Ollama dan Gradio. Hipotesis kami, kombinasi <em>assistant-only loss masking</em> pada data EYD bersih serta kalibrasi <code>imatrix</code> akan melonjakkan ChrF++ dan menekan WER serta CER secara signifikan.</p>
+      </div>
+    </article>
+
+    <article class="script-card" data-speaker="sp1" data-start="115" data-end="180">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 03</span>
+          <span class="owner-tag sp1-badge">Ivander Dzaky K.</span>
+          <span class="time-tag">01:55–03:00 (65 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-03" target="_blank" rel="noopener">Lihat Slide 03 →</a>
+      </div>
+      <h3 class="card-slide-title">Enam Tahap Terintegrasi Menghubungkan Korpus EYD hingga Ollama Lokal</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Telusuri aliran diagram kiri ke kanan (Tahap 01–06), sorot batang horizontal <code>configs/model_config.yaml</code>, lalu 4 kartu PR tim di bawah.</div>
+      <div class="spoken-text">
+        <p>Untuk mewujudkan hipotesis tersebut, kami menyusun arsitektur <em>end-to-end</em> dalam enam tahap yang saling terhubung: mulai dari pengumpulan korpus sumber, pembersihan dan pembagian data terstratifikasi, pemformatan <em>ChatML</em>, pelatihan QLoRA 4-bit NF4, ekspor ke format GGUF berkalibrasi <code>imatrix</code>, hingga penyajian dan evaluasi melalui Ollama serta Gradio.</p>
+        <p>Kunci konsistensi proyek kami terletak pada batang konfigurasi di bawah diagram, yaitu berkas tunggal <code>configs/model_config.yaml</code>. Seluruh komponen—pipeline data, notebook pelatihan, unit test <code>pytest</code>, hingga antarmuka web—membaca <em>system prompt</em> EYD, konfigurasi LoRA <code>r=16</code> pada tujuh modul linear, dan parameter generasi <code>temperature=0.1</code> dari sumber tunggal yang sama.</p>
+        <p>Secara kolaborasi rekayasa perangkat lunak, seluruh pekerjaan dipecah ke dalam empat branch dan empat <em>Pull Request</em> yang semuanya telah digabungkan rapi ke branch <code>main</code> di GitHub.</p>
+      </div>
+      <div class="handover-box"><strong>Transisi ke Pembicara 2:</strong> "Bagaimana detail kurasi dataset EYD, perbaikan iterasi eksperimen, hingga pelatihan QLoRA lokalnya akan dijelaskan oleh rekan saya, Muhammad Ragil. Silakan Ragil."</div>
+    </article>
+
+    <!-- ============================================================ -->
+    <!-- PEMBICARA 2: MUHAMMAD RAGIL (SLIDE 04–06 | 3:00)             -->
+    <!-- ============================================================ -->
+    <div class="speaker-divider sp2" data-speaker="sp2">
+      <span>BAGIAN 2 · MUHAMMAD RAGIL (103012300015) — DATA PIPELINE &amp; TRAINING ENGINEER</span>
+      <span>SLIDE 04–06 · 03:00–06:00 (3 MENIT)</span>
+    </div>
+
+    <article class="script-card" data-speaker="sp2" data-start="180" data-end="240">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 04</span>
+          <span class="owner-tag sp2-badge">Muhammad Ragil</span>
+          <span class="time-tag">03:00–04:00 (60 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-04" target="_blank" rel="noopener">Lihat Slide 04 →</a>
+      </div>
+      <h3 class="card-slide-title">Ekspansi 500 Seed EYD dan Filter Ketat CSUI Menghapus Noise Tanpa Data Leakage</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk baris total berwarna merah muda (<code>20 + 500 = 520</code>) pada tabel, lalu jelaskan 3 kotak ringkasan di bawah tabel.</div>
+      <div class="spoken-text">
+        <p>Terima kasih Ivander. Pada tahap data pipeline, tantangan pertama kami adalah ukuran seed awal repositori yang baru berisi 49 pasang kalimat. Kami memperkayanya secara kurasi manual hingga tepat <strong>500 pasang kalimat unik</strong> berstandar EYD V, mencakup singkatan chat klasik, slang 2024–2026 seperti <em>yapping</em> dan <em>fomo</em>, campur kode kerja/kuliah, serta pengulangan angka seperti <em>diam2</em>.</p>
+        <p>Saat mengaudit skrip <code>prepare_dataset.py</code> terhadap korpus <code>ir-nlp-csui</code>, kami menemukan bug parser pada sembilan blok komentar multi-baris karena garis pemisah <code>---</code> terbuang. Setelah parser diperbaiki, diperoleh 4.761 pasang valid, lalu kami terapkan filter EYD ketat untuk menolak iklan, <code>@mention</code>, dan target cakapan seperti <em>enggak</em> atau <em>banget</em> sehingga tepat 20 pasang paling bersih lolos.</p>
+        <p>Total 520 pasang dibagi terstratifikasi 80/10/10 menjadi 416 data latih, 52 validasi, dan 52 data uji dengan jaminan nol <em>overlap</em>, nol pemotongan token, dan seluruh 5 unit test <code>pytest</code> lolos.</p>
+      </div>
+    </article>
+
+    <article class="script-card" data-speaker="sp2" data-start="240" data-end="300">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 05</span>
+          <span class="owner-tag sp2-badge">Muhammad Ragil</span>
+          <span class="time-tag">04:00–05:00 (60 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-05" target="_blank" rel="noopener">Lihat Slide 05 →</a>
+      </div>
+      <h3 class="card-slide-title">Iterasi v2 Memperbaiki Degradasi Gaya EYD dan Menjaga Bobot LoRA Lewat Imatrix</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Bandingkan kolom kiri (Eksperimen v1) dengan kolom kanan berbingkai merah (Eksperimen v2 Final) pada 4 aspek utama.</div>
+      <div class="spoken-text">
+        <p>Kualitas model akhir tidak tercapai dalam sekali jalan, melainkan melalui dua iterasi eksperimen penuh. Pada eksperimen pertama atau v1, kami menggabungkan 407 pasangan CSUI dan 407 pasangan modern pada rasio 1 banding 1, melatihnya tiga epoch, lalu mengekspor ke GGUF <code>Q4_K_M</code> standar.</p>
+        <p>Hasil pengamatan kualitatif v1 mengungkap kendala penting: dominasi 50% gaya komentar CSUI menyeret keluaran model menjadi bahasa cakapan—masih muncul kata <em>"enggak"</em> dan huruf kecil tanpa titik. Di eksperimen v2, kami melakukan empat perbaikan strategis: menaikkan proporsi korpus EYD modern menjadi 96,2%, menurunkan <em>learning rate</em> kosinus menjadi <code>1,2e-4</code> selama empat epoch penuh, memilih <code>checkpoint-208</code> berdasarkan bukti evaluasi <code>test.jsonl</code>, serta menambahkan kalibrasi <code>llama-imatrix</code> memakai 24 <em>chunk</em> teks ChatML dari data latih agar bobot penting LoRA tidak terdistorsi saat dikuantisasi ke 4-bit.</p>
+      </div>
+    </article>
+
+    <article class="script-card" data-speaker="sp2" data-start="300" data-end="360">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 06</span>
+          <span class="owner-tag sp2-badge">Muhammad Ragil</span>
+          <span class="time-tag">05:00–06:00 (60 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-06" target="_blank" rel="noopener">Lihat Slide 06 →</a>
+      </div>
+      <h3 class="card-slide-title">Pelatihan QLoRA 4-Bit NF4 Berjalan 100% Lokal di RTX 2050 dengan Puncak VRAM 1,61 GB</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk penurunan garis biru gelap (Training Loss) dan titik terendah merah (Step 104) vs checkpoint terpilih (Step 208) di grafik kiri.</div>
+      <div class="spoken-text">
+        <p>Dari sisi komputasi, meskipun kami tetap menyediakan notebook Google Colab T4 yang kompatibel dengan TRL terbaru, seluruh pelatihan v2 berhasil kami jalankan 100% secara lokal di GPU laptop NVIDIA GeForce RTX 2050 dengan VRAM 4 GB. Berkat kuantisasi 4-bit NF4, presisi <code>bfloat16</code>, <em>gradient checkpointing</em>, dan <em>optimizer</em> <code>paged_adamw_8bit</code>, kami hanya melatih 18,46 juta parameter atau 1,182% dari total bobot dengan puncak VRAM hanya <strong>1,61 GB</strong> dalam waktu <strong>24,7 menit</strong>.</p>
+        <p>Kami juga menerapkan <em>assistant-only loss masking</em> sehingga gradien terfokus penuh pada kalimat baku EYD. Hal menarik pada kurva ini: <em>validation loss</em> memang terendah di step 104 sebesar 0,6897, tetapi evaluasi langsung membuktikan <code>checkpoint-208</code> lebih akurat. Penyebabnya, pada tugas parafrase yang memiliki banyak padanan baku sah, <em>cross-entropy</em> menghukum keyakinan tinggi model pada satu variasi EYD, padahal pemahaman slang-nya jauh lebih matang di akhir Epoch 4.</p>
+      </div>
+      <div class="handover-box"><strong>Transisi ke Pembicara 3:</strong> "Seberapa besar lonjakan performa kuantitatif dan kualitatif model hasil fine-tuning ini dibandingkan model dasar akan dipaparkan oleh Silmi Sila Nia Uma. Silakan Silmi."</div>
+    </article>
+
+    <!-- ============================================================ -->
+    <!-- PEMBICARA 3: SILMI SILA NIA UMA (SLIDE 07–09 | 3:00)         -->
+    <!-- ============================================================ -->
+    <div class="speaker-divider sp3" data-speaker="sp3">
+      <span>BAGIAN 3 · SILMI SILA NIA UMA (103012430070) — DOCUMENTATION &amp; EVALUATION ENGINEER</span>
+      <span>SLIDE 07–09 · 06:00–09:00 (3 MENIT)</span>
+    </div>
+
+    <article class="script-card" data-speaker="sp3" data-start="360" data-end="420">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 07</span>
+          <span class="owner-tag sp3-badge">Silmi Sila Nia U.</span>
+          <span class="time-tag">06:00–07:00 (60 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-07" target="_blank" rel="noopener">Lihat Slide 07 →</a>
+      </div>
+      <h3 class="card-slide-title">Model Fine-Tuned Melonjakkan ChrF++ 62,2% dan Memangkas Error Lebih dari Separuh</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Fokuskan sorotan ke tiga kartu KPI besar (<code>60,05</code>, <code>0,5011</code>, <code>0,3743</code>), lalu rujuk strip definisi metrik di bagian bawah.</div>
+      <div class="spoken-text">
+        <p>Terima kasih Ragil. Untuk memastikan objektivitas, kami mengevaluasi seluruh 52 sampel <em>held-out</em> <code>test.jsonl</code> yang belum pernah dilihat saat pelatihan menggunakan skrip resmi <code>tests/evaluate_models.py</code> langsung melalui API Ollama lokal.</p>
+        <p>Hasilnya menunjukkan lonjakan performa yang sangat konsisten di ketiga metrik utama. Pertama, skor <strong>ChrF++</strong> meningkat tajam dari 37,03 pada model dasar <code>qwen2.5:1.5b</code> menjadi <strong>60,05</strong> pada <code>qwen2.5-gaul-ft</code>—naik 23,02 poin atau 62,2% secara relatif. Kami memilih ChrF++ karena metrik berbasis <em>n-gram</em> karakter dan bigram kata ini paling peka terhadap morfologi imbuhan bahasa Indonesia.</p>
+        <p>Kedua, tingkat kesalahan kata atau <strong>WER</strong> turun 52% dari 1,0443 menjadi <strong>0,5011</strong>, dan kesalahan karakter <strong>CER</strong> turun 51,6% dari 0,7737 menjadi <strong>0,3743</strong>. Pengujian konsistensi dengan opsi eksplisit <code>temperature=0.1</code> pun selaras dengan skor puncak 60,62.</p>
+      </div>
+    </article>
+
+    <article class="script-card" data-speaker="sp3" data-start="420" data-end="480">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 08</span>
+          <span class="owner-tag sp3-badge">Silmi Sila Nia U.</span>
+          <span class="time-tag">07:00–08:00 (60 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-08" target="_blank" rel="noopener">Lihat Slide 08 →</a>
+      </div>
+      <h3 class="card-slide-title">Kalibrasi Imatrix Menjaga Presisi GGUF 940 MB Tetap Melampaui Bobot PyTorch NF4</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Urutkan pandangan dari batang bawah ke batang merah puncak pada grafik kiri (7 konfigurasi), lalu tunjuk penurunan batang kanan (WER &amp; CER).</div>
+      <div class="spoken-text">
+        <p>Slide ini merangkum studi ablasi kami pada tujuh konfigurasi uji untuk memvalidasi setiap keputusan teknis yang diambil pada tahap pelatihan dan ekspor. Pada grafik batang horizontal di kiri, model dasar baik di PyTorch maupun Ollama berada di kisaran ChrF++ 36 hingga 37.</p>
+        <p>Ketika kami mengekspor <code>checkpoint-104</code> tanpa kalibrasi <code>imatrix</code>, skor memang naik ke 56,40. Namun, beralih ke <code>checkpoint-208</code> dalam PyTorch NF4 memberi tambahan +2,40 poin menjadi 58,80. Temuan paling menggembirakan muncul saat proses kuantisasi ke GGUF <code>Q4_K_M</code> berukuran 940,4 MB: dengan kalibrasi <code>llama-imatrix</code> berbahasa Indonesia, model tidak mengalami penurunan kualitas sama sekali—justru menembus 59,05 di <code>llama-server</code> dan <strong>60,05</strong> hingga <strong>60,62</strong> di Ollama. Grafik di sisi kanan mengonfirmasi penurunan WER dan CER melampaui 51%.</p>
+      </div>
+    </article>
+
+    <article class="script-card" data-speaker="sp3" data-start="480" data-end="540">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 09</span>
+          <span class="owner-tag sp3-badge">Silmi Sila Nia U.</span>
+          <span class="time-tag">08:00–09:00 (60 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-09" target="_blank" rel="noopener">Lihat Slide 09 →</a>
+      </div>
+      <h3 class="card-slide-title">Uji Kualitatif Membuktikan Konsistensi EYD Lintas Ragam Bahasa Digital</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Baca berpasangan kolom Base vs kolom merah Fine-Tuned pada baris 1 (<em>gpp/nnti</em>), baris 2 (<em>yapping</em>), dan baris 3 (<em>loker remote legit</em>).</div>
+      <div class="spoken-text">
+        <p>Angka metrik tinggi tentu harus dikonfirmasi oleh keterbacaan nyata. Tabel ini memperlihatkan perbandingan langsung antara <code>qwen2.5:1.5b</code> dan <code>qwen2.5-gaul-ft</code> pada empat kategori ragam bahasa melalui API Ollama.</p>
+        <p>Pada kategori singkatan klasik <em>"gpp, nnti aja kita bahas dgn tim"</em>, model dasar membiarkan singkatan utuh tanpa tanda baca, sedangkan model kami mengubahnya menjadi <em>"Tidak apa-apa, nanti saja kita berbincang dengan tim."</em> lengkap dengan kapitalisasi dan titik. Pada slang Gen-Z <em>"dia yapping mulu dari tadi"</em>, model dasar salah menafsirkan menjadi <em>"yapping luaran"</em>, sementara model fine-tuned tepat menangkap maknanya sebagai <em>"Dia terus-terusan berbicara sejak tadi."</em></p>
+        <p>Begitu pula pada campur kode <em>"info loker remote yg legit dong buat fresh graduate"</em> dan uji <em>held-out</em>, seluruh istilah asing dan singkatan berhasil dipadankan ke bahasa Indonesia baku yang natural.</p>
+      </div>
+      <div class="handover-box"><strong>Transisi ke Pembicara 4:</strong> "Selanjutnya, bagaimana proses integrasi deployment ke Ollama dan Gradio, analisis keterbatasan model, serta kesimpulan proyek akan disampaikan oleh Ahmad Rifqy Khalid. Silakan Rifqy."</div>
+    </article>
+
+    <!-- ============================================================ -->
+    <!-- PEMBICARA 4: AHMAD RIFQY KHALID (SLIDE 10–12 | 3:00)         -->
+    <!-- ============================================================ -->
+    <div class="speaker-divider sp4" data-speaker="sp4">
+      <span>BAGIAN 4 · AHMAD RIFQY KHALID (103012400374) — DEPLOYMENT &amp; UI ENGINEER</span>
+      <span>SLIDE 10–12 · 09:00–12:00 (3 MENIT)</span>
+    </div>
+
+    <article class="script-card" data-speaker="sp4" data-start="540" data-end="605">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 10</span>
+          <span class="owner-tag sp4-badge">Ahmad Rifqy K.</span>
+          <span class="time-tag">09:00–10:05 (65 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-10" target="_blank" rel="noopener">Lihat Slide 10 →</a>
+      </div>
+      <h3 class="card-slide-title">Templat ChatML Qwen 2.5 pada Ollama dan Gradio 6.x Menghadirkan Inferensi Sub-Detik</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk tangkapan layar UI Gradio di kiri, bukti PowerShell di kanan atas, dan 3 kotak metrik kecil (<code>0,29–0,49 s</code>, <code>940,4 MB</code>, <code>ChatML Fix</code>).</div>
+      <div class="spoken-text">
+        <p>Terima kasih Silmi. Pada tahap deployment lokal, kami menemukan kendala teknis yang sangat krusial saat pertama kali mengimpor berkas GGUF ke Ollama: tanpa blok <code>TEMPLATE</code> eksplisit, Ollama jatuh ke format prompt polos sehingga token <em>ChatML</em> yang dipelajari saat QLoRA tidak aktif.</p>
+        <p>Kami memperbaikinya di <code>deployment/Modelfile</code> dengan menambahkan templat resmi <em>ChatML</em> Qwen 2.5 beserta <em>stop token</em> <code>&lt;|im_start|&gt;</code> dan <code>&lt;|im_end|&gt;</code> serta parameter generasi dari <code>model_config.yaml</code>. Di sisi antarmuka, <code>deployment/app.py</code> diperbarui ke standar Gradio 6.x sehingga pengguna dapat membandingkan keluaran Base dan Fine-Tuned secara berdampingan sekaligus melihat latensi tiap model.</p>
+        <p>Seperti tampak pada tangkapan layar lokal di port 7860 dan verifikasi terminal di sisi kanan, aplikasi berjalan dengan nol galat konsol, latensi interaktif sub-detik <strong>0,29 hingga 0,49 detik</strong> pada RTX 2050, dan seluruh 5 unit test <code>pytest</code> lolos.</p>
+      </div>
+    </article>
+
+    <article class="script-card" data-speaker="sp4" data-start="605" data-end="665">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 11</span>
+          <span class="owner-tag sp4-badge">Ahmad Rifqy K.</span>
+          <span class="time-tag">10:05–11:05 (60 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-11" target="_blank" rel="noopener">Lihat Slide 11 →</a>
+      </div>
+      <h3 class="card-slide-title">Analisis Kesalahan Mengungkap Tiga Batasan Model 1,5B dan Peta Jalan Iterasi</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk 3 pola keterbatasan di kartu putih kiri, lalu hubungkan satu per satu ke rekomendasi R1–R3 di kartu kanan.</div>
+      <div class="spoken-text">
+        <p>Sebagai bentuk evaluasi yang jujur dan ilmiah, inspeksi manual kami terhadap seluruh hasil uji tetap mengidentifikasi tiga pola keterbatasan yang wajar bagi model ringkas 1,5 miliar parameter dengan 416 data latih.</p>
+        <p>Pertama, pada kalimat singkat yang sangat padat singkatan seperti <em>"sy udh ngisi kuesioner penelitian km"</em>, objek <code>km</code> sempat bergeser menjadi <em>saya</em>. Kedua, ketika satu kalimat menumpuk tiga atau lebih slang asing sekaligus—seperti <em>red flag</em>, <em>jujurly</em>, dan <em>fomo</em>—model sesekali melakukan <em>over-paraphrasing</em>. Ketiga, pada penulisan pukul belasan seperti <em>"jam 11 siang"</em>, model sempat menuliskan <em>"pukul satu belas siang"</em>.</p>
+        <p>Temuan ini langsung kami petakan menjadi tiga rekomendasi iterasi v3: memperluas korpus paralel ke 1.500 hingga 3.000 pasang dengan fokus pronomina dan bilangan jam, menguji model dasar <code>Qwen2.5-3B-Instruct</code> memakai notebook Colab T4 yang sudah siap, serta melibatkan evaluasi manusia buta berskala Likert.</p>
+      </div>
+    </article>
+
+    <article class="script-card" data-speaker="sp4" data-start="665" data-end="720">
+      <div class="card-meta">
+        <div class="card-meta-left">
+          <span class="slide-tag">SLIDE 12</span>
+          <span class="owner-tag sp4-badge">Ahmad Rifqy K.</span>
+          <span class="time-tag">11:05–12:00 (55 dtk)</span>
+          <span class="time-tag wc-slot"></span>
+        </div>
+        <a class="slide-link" href="index.html#slide-12" target="_blank" rel="noopener">Lihat Slide 12 →</a>
+      </div>
+      <h3 class="card-slide-title">Sistem Normalisasi Lokal Tervalidasi Penuh dan Siap Direplikasi Melalui Repositori Tim</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Sapukan pandangan pada empat kartu metrik puncak (<code>60,05</code>, <code>-52,0%</code>, <code>1,61 GB</code>, <code>940,4 MB</code>) dan kotak akses repositori GitHub + Laporan MiKTeX.</div>
+      <div class="spoken-text">
+        <p>Sebagai penutup, seluruh tujuan proyek normalisasi bahasa gaul ke bahasa Indonesia baku EYD V telah tercapai dan tervalidasi penuh dari hulu ke hilir. Model <code>qwen2.5-gaul-ft</code> berhasil meningkatkan skor ChrF++ menjadi <strong>60,05</strong> atau naik 62,2%, memangkas WER sebesar <strong>52%</strong> dan CER sebesar <strong>51,6%</strong>, dilatih secara lokal dengan puncak VRAM hanya <strong>1,61 GB</strong>, serta dikemas ke berkas GGUF <strong>940,4 MB</strong> yang responsif di bawah setengah detik.</p>
+        <p>Seluruh kode sumber, riwayat Pull Request tim, laporan akhir PDF 29 halaman hasil kompilasi MiKTeX, serta tautan berkas GGUF tersedia terbuka di repositori GitHub kami agar mudah direplikasi.</p>
+        <p>Demikian presentasi dari kelompok kami. Terima kasih atas perhatian Bapak dosen dan rekan-rekan sekalian; selanjutnya kami persilakan apabila ada pertanyaan atau masukan.</p>
+      </div>
+    </article>
+
+    <!-- ============================================================ -->
+    <!-- BANK ANTISIPASI Q&A (PEMBAGIAN PENJAWAB MERATA)              -->
+    <!-- ============================================================ -->
+    <div class="section-head" style="margin-top: 44px;">
+      <h2>Bank Antisipasi Pertanyaan Dosen (Pembagian Penjawab Merata)</h2>
+      <span class="section-sub">Siap Q&amp;A · 4 Anggota Sesuai Peran</span>
+    </div>
+
+    <section class="qa-grid">
+      <article class="qa-card">
+        <div><span class="owner-tag sp1-badge">Penjawab: Ivander Dzaky K.</span></div>
+        <h3 class="qa-q">1. Mengapa memilih Qwen 2.5 1.5B Instruct dibanding model lain (mis. IndoBERT atau Llama 3)?</h3>
+        <p class="qa-a">IndoBERT adalah <em>encoder-only</em> sehingga tidak dirancang untuk generasi parafrase kalimat baku secara luwes, sedangkan Llama 3 8B terlalu berat untuk pelatihan dan inferensi lokal GPU 4 GB. <code>Qwen2.5-1.5B-Instruct</code> memiliki dukungan multibahasa Indonesia yang kuat, format <em>ChatML</em> terstandar, dan ringan untuk dikuantisasi ke ~940 MB.</p>
+      </article>
+
+      <article class="qa-card">
+        <div><span class="owner-tag sp2-badge">Penjawab: Muhammad Ragil</span></div>
+        <h3 class="qa-q">2. Mengapa memilih checkpoint-208 padahal validation loss terendah ada di step 104?</h3>
+        <p class="qa-a">Validasi <em>cross-entropy</em> mengukur kesesuaian token persis terhadap satu referensi, sehingga saat model makin percaya diri memilih padanan baku EYD yang sah namun berbeda kata (mis. <em>"beri tahu"</em> vs <em>"kabari"</em>), nilai loss validasi naik tipis. Pengujian empiris pada 52 data <code>test.jsonl</code> membuktikan step 208 unggul +2,40 ChrF++ (58,80 vs 56,40) dengan normalisasi slang lebih konsisten.</p>
+      </article>
+
+      <article class="qa-card">
+        <div><span class="owner-tag sp2-badge">Penjawab: Muhammad Ragil</span></div>
+        <h3 class="qa-q">3. Apa fungsi llama-imatrix dan apakah tidak menyebabkan data leakage?</h3>
+        <p class="qa-a"><code>llama-imatrix</code> menghitung tingkat kepentingan tiap bobot berdasarkan aktivasi teks ChatML bahasa Indonesia agar kompresi 4-bit <code>Q4_K_M</code> mempertahankan bobot paling kritis bagi LoRA. Kalibrasi 24 <em>chunk</em> hanya mengambil teks dari <code>train.jsonl</code> dan sama sekali tidak menyentuh <code>val.jsonl</code> maupun <code>test.jsonl</code>, sehingga bebas <em>data leakage</em>.</p>
+      </article>
+
+      <article class="qa-card">
+        <div><span class="owner-tag sp3-badge">Penjawab: Silmi Sila Nia U.</span></div>
+        <h3 class="qa-q">4. Mengapa evaluasi utama memakai ChrF++, WER, dan CER alih-alih hanya BLEU atau akurasi exact-match?</h3>
+        <p class="qa-a">Bahasa Indonesia kaya morfologi imbuhan (<em>me-, di-, -kan, -nya</em>) dan satu kalimat gaul punya beberapa padanan EYD yang sama-sama benar. <em>Exact-match</em> dan BLEU tingkat kata terlalu kaku, sementara ChrF++ (<code>word_order=2</code>) menangkap kemiripan subkata dan urutan frasa, lalu WER/CER memberi gambaran tegas kesalahan kata, ejaan, kapitalisasi, dan tanda baca.</p>
+      </article>
+
+      <article class="qa-card">
+        <div><span class="owner-tag sp4-badge">Penjawab: Ahmad Rifqy K.</span></div>
+        <h3 class="qa-q">5. Mengapa templat ChatML di Modelfile sangat menentukan hasil di Ollama?</h3>
+        <p class="qa-a">Model <code>Qwen2.5-1.5B-Instruct</code> dan adapter QLoRA kami dilatih penuh pada batas giliran <code>&lt;|im_start|&gt;system/user/assistant</code> dan <code>&lt;|im_end|&gt;</code>. Tanpa blok <code>TEMPLATE</code> di <code>deployment/Modelfile</code>, Ollama memakai <code>{{ .Prompt }}</code> polos sehingga model kehilangan konteks instruksi dan menghasilkan teks melenceng atau gagal berhenti.</p>
+      </article>
+
+      <article class="qa-card">
+        <div><span class="owner-tag sp4-badge">Penjawab: Ahmad Rifqy K.</span></div>
+        <h3 class="qa-q">6. Apakah sistem bisa dijalankan di laptop tanpa GPU NVIDIA?</h3>
+        <p class="qa-a">Bisa. Berkas GGUF <code>Q4_K_M</code> berukuran 940,4 MB dirancang oleh ekosistem <code>llama.cpp</code> dan Ollama untuk berjalan mulus di CPU biasa (RAM ≥ 4 GB) maupun Apple Silicon/CUDA. Pada GPU RTX 2050 latensi 0,29–0,49 detik; pada CPU modern tetap sangat responsif di kisaran ~1–2 detik per kalimat.</p>
+      </article>
+    </section>
+
+    <footer class="page-footer">
+      <span>Script Presentasi 12 Menit · Fine-Tuning Qwen 2.5 1.5B QLoRA · Universitas Telkom</span>
+      <span>4 Pembicara × 3 Slide × 3:00 (100% Merata)</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const cards = Array.from(document.querySelectorAll('.script-card'));
+      const dividers = Array.from(document.querySelectorAll('.speaker-divider'));
+      const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+      const spCards = Array.from(document.querySelectorAll('.sp-card'));
+      const timerDisplay = document.getElementById('timer-display');
+      const btnTimer = document.getElementById('btn-timer');
+      const btnReset = document.getElementById('btn-reset');
+      const btnFontDec = document.getElementById('btn-font-dec');
+      const btnFontInc = document.getElementById('btn-font-inc');
+
+      // Compute exact word counts per slide and per speaker
+      const speakerWords = { sp1: 0, sp2: 0, sp3: 0, sp4: 0 };
+      let totalWords = 0;
+
+      cards.forEach((card) => {
+        const spoken = card.querySelector('.spoken-text').innerText.trim();
+        const handover = card.querySelector('.handover-box')
+          ? card.querySelector('.handover-box').innerText.replace(/^TRANSISI KE PEMBICARA \d:\s*/i, '').trim()
+          : '';
+        const text = `${spoken} ${handover}`.trim();
+        const count = text.split(/\s+/).filter(Boolean).length;
+        const sp = card.dataset.speaker;
+        speakerWords[sp] += count;
+        totalWords += count;
+        const slot = card.querySelector('.wc-slot');
+        if (slot) slot.textContent = `· ${count} kata`;
+      });
+
+      ['sp1', 'sp2', 'sp3', 'sp4'].forEach((sp) => {
+        const el = document.getElementById(`wc-${sp}`);
+        if (el) el.textContent = `3:00 · ${speakerWords[sp]} kata`;
+      });
+
+      const totalBadge = document.getElementById('total-words-badge');
+      if (totalBadge) {
+        const wpm = Math.round(totalWords / 12);
+        totalBadge.textContent = `Total ${totalWords} kata (~${wpm} kata/menit · 12:00)`;
+      }
+
+      // Speaker filter
+      function setFilter(sp) {
+        filterBtns.forEach((b) => b.classList.toggle('active', b.dataset.speaker === sp));
+        cards.forEach((c) => c.classList.toggle('hidden', sp !== 'all' && c.dataset.speaker !== sp));
+        dividers.forEach((d) => d.classList.toggle('hidden', sp !== 'all' && d.dataset.speaker !== sp));
+      }
+
+      filterBtns.forEach((btn) => btn.addEventListener('click', () => setFilter(btn.dataset.speaker)));
+      spCards.forEach((sc) => {
+        sc.addEventListener('click', () => {
+          const sp = sc.dataset.jump;
+          setFilter(sp);
+          const first = document.querySelector(`.speaker-divider.${sp}`);
+          if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      // Font size controls
+      let fontSize = 18;
+      btnFontInc.addEventListener('click', () => {
+        fontSize = Math.min(26, fontSize + 2);
+        document.documentElement.style.setProperty('--script-size', `${fontSize}px`);
+      });
+      btnFontDec.addEventListener('click', () => {
+        fontSize = Math.max(14, fontSize - 2);
+        document.documentElement.style.setProperty('--script-size', `${fontSize}px`);
+      });
+
+      // Live 12-minute rehearsal timer
+      let seconds = 0;
+      let intervalId = null;
+
+      function fmt(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function updateTimerUI() {
+        timerDisplay.textContent = `${fmt(seconds)} / 12:00`;
+        cards.forEach((c) => {
+          const st = Number(c.dataset.start);
+          const en = Number(c.dataset.end);
+          const active = intervalId !== null && seconds >= st && seconds < en;
+          c.classList.toggle('is-live', active);
+        });
+      }
+
+      btnTimer.addEventListener('click', () => {
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+          btnTimer.textContent = 'Lanjut Timer';
+        } else {
+          intervalId = setInterval(() => {
+            seconds += 1;
+            updateTimerUI();
+            if (seconds >= 720) {
+              clearInterval(intervalId);
+              intervalId = null;
+              btnTimer.textContent = 'Selesai (12:00)';
+            }
+          }, 1000);
+          btnTimer.textContent = 'Jeda Timer';
+          updateTimerUI();
+        }
+      });
+
+      btnReset.addEventListener('click', () => {
+        if (intervalId) {
+          clearInterval(intervalId);
+          intervalId = null;
+        }
+        seconds = 0;
+        btnTimer.textContent = 'Mulai Timer';
+        updateTimerUI();
+      });
+    })();
+  </script>
+</body>
+</html>
