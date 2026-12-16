@@ -11,6 +11,7 @@ Proyek NLP lokal untuk menormalisasi kalimat bahasa gaul, singkatan chat, slang 
 > [!NOTE]
 > - Panduan kolaborasi branch, checklist tiap peran, dan alur serah terima tim: [docs/WORKFLOW.md](docs/WORKFLOW.md)
 > - Laporan evaluasi kuantitatif & kualitatif lengkap: [docs/evaluation_report.md](docs/evaluation_report.md)
+> - Laporan akhir resmi PDF (LaTeX/MiKTeX): [laporan/Laporan PDF](laporan/Laporan-tugas-generative-ai-fine-tuning-qwen-2-5-1-5b-dengan-qlora-4-bit-untuk-normalisasi-bahasa-gaul-ke-bahasa-indonesia-baku-sesuai-eyd.pdf) (sumber: [`laporan/main.tex`](laporan/main.tex))
 > - Panduan instalasi lokal & troubleshooting Ollama/Gradio: [deployment/TROUBLESHOOTING.md](deployment/TROUBLESHOOTING.md)
 
 ## Daftar Isi
@@ -64,11 +65,16 @@ docs/
   WORKFLOW.md                     Panduan kolaborasi Git, checklist peran, dan serah terima tim
   evaluation_report.md            Laporan evaluasi resmi ChrF++/WER/CER, kualitatif, dan analisis kesalahan
   assets/                         Aset visual: loss_curve.png, benchmark_comparison.png, gradio_demo.png, ollama_eval_terminal.png
+laporan/
+  main.tex                        Sumber LaTeX (template Universitas Telkom) & bab laporan (Cover, Abstrak, BAB I-V, Lampiran)
+  Laporan-tugas-...-eyd.pdf       Laporan akhir PDF hasil kompilasi MiKTeX (pdflatex + bibtex)
 notebooks/
   finetune_qwen25_qlora.ipynb     Notebook training QLoRA Unsloth & ekspor GGUF untuk Google Colab T4
 tests/
   test_prompt_and_model.py        Unit test validasi config, seed, dan skema ChatML
   evaluate_models.py              Skrip evaluasi otomatis ChrF++, WER, dan CER via API Ollama
+tools/
+  build_report.py                 Skrip kompilasi otomatis laporan LaTeX ke PDF melalui MiKTeX
 requirements.txt                  Daftar dependensi Python proyek
 ```
 
