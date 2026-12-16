@@ -11,7 +11,7 @@ Proyek ini membangun model lokal untuk mengubah bahasa gaul, singkatan, dan kali
 | 1 | Ivander Dzaky Khairullah | 103012300174 | Prompt Engineer & Model Architect |
 | 2 | Muhammad Ragil | 103012300015 | Data Pipeline & Training Engineer |
 | 3 | Silmi Sila Nia Uma | 103012430070 | Documentation & Evaluation Engineer |
-| 4 | [Anggota 4] | [NIM] | Deployment & UI Engineer |
+| 4 | Ahmad Rifqy Khalid | 103012400374 | Deployment & UI Engineer |
 
 ## Arsitektur Sistem
 
