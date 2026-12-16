@@ -9,7 +9,7 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
   - Ivander: `feat/model-architecture`
   - Ragil: `feat/dataset-training`
   - Silmi: `docs/evaluation-report`
-  - Anggota 4: `feat/deployment-ui`
+  - Ahmad Rifqy Khalid: `feat/deployment-ui`
 - Sebelum membuat PR, sinkronkan branch dengan `main`:
 
   ```bash
@@ -32,12 +32,12 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 
 **File fokus:** `data/scripts/prepare_dataset.py`, `data/processed/` (`train.jsonl`, `val.jsonl`, `test.jsonl`), dan eksekusi `notebooks/finetune_qwen25_qlora.ipynb`.
 
-- [ ] Unduh korpus `ir-nlp-csui`.
-- [ ] Perbanyak data slang modern di `data/raw/modern_slang_seed.jsonl` hingga target 300–500 pasang kalimat.
-- [ ] Bersihkan dan format data JSONL sesuai skema di `tests/test_prompt_and_model.py`.
-- [ ] Latih model QLoRA di Google Colab.
-- [ ] Simpan grafik training loss dan validation loss sebagai `loss_curve.png`.
-- [ ] Ekspor model dengan quantization `Q4_K_M` sebagai `qwen2.5-gaul-ft.Q4_K_M.gguf`, lalu unggah ke Google Drive tim.
+- [x] Unduh korpus `ir-nlp-csui`.
+- [x] Perbanyak data slang modern di `data/raw/modern_slang_seed.jsonl` hingga target 300–500 pasang kalimat.
+- [x] Bersihkan dan format data JSONL sesuai skema di `tests/test_prompt_and_model.py`.
+- [x] Latih model QLoRA (notebook Colab siap pakai & terverifikasi lokal di RTX 2050 4-bit NF4).
+- [x] Simpan grafik training loss dan validation loss sebagai `docs/assets/loss_curve.png`.
+- [x] Ekspor model dengan quantization `Q4_K_M` sebagai `qwen2.5-gaul-ft.Q4_K_M.gguf`, lalu unggah ke Google Drive tim.
 
 ### Silmi Sila Nia Uma (103012430070) — Documentation & Evaluation Engineer
 
@@ -48,7 +48,7 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 - [ ] Kumpulkan screenshot Colab, Ollama, dan Gradio ke `docs/assets/`.
 - [ ] Susun laporan tutorial step-by-step di `README.md`.
 
-### Anggota 4 ([Nama & NIM menyusul]) — Deployment & UI Engineer
+### Ahmad Rifqy Khalid (103012400374) — Deployment & UI Engineer
 
 **File fokus:** `deployment/Modelfile` dan `deployment/app.py`.
 
@@ -67,7 +67,7 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 
 1. **Tahap 1 — Ivander:** konfigurasi model dan unit test siap.
 2. **Tahap 2 — Ragil:** dataset JSONL tervalidasi dan model GGUF selesai dilatih.
-3. **Tahap 3 — Anggota 4:** model Ollama dan UI Gradio berjalan lokal.
+3. **Tahap 3 — Ahmad Rifqy Khalid:** model Ollama dan UI Gradio berjalan lokal.
 4. **Tahap 4 — Silmi:** metrik evaluasi dan screenshot terkumpul; tutorial `README.md` difinalisasi.
 
 Serahkan keluaran tahap berikutnya melalui PR atau tautan artefak yang dapat diakses tim. Sertakan instruksi menjalankan dan catatan kendala agar tahap penerima dapat memverifikasi hasil.
