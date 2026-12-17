@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Script Mobile — Muhammad Ragil (Slide 04–06 · 3 Menit)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F7F5F0;
+      --surface: #EFECE5;
+      --card: #FFFFFF;
+      --border: #DCD5C8;
+      --ink: #141923;
+      --ink-2: #434B59;
+      --muted: #5F6878;
+      --navy: #1E3A5F;
+      --navy-soft: #E8EEF5;
+      --crimson: #B51A2B;
+      --crimson-soft: #F8E8EA;
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --fs: 17px;
+      --bottom-h: 74px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.58;
+      padding-bottom: calc(var(--bottom-h) + 20px);
+      overflow-x: hidden;
+    }
+
+    code, .mono { font-family: var(--font-mono); }
+    code {
+      font-size: 0.86em;
+      background: var(--surface);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* Mobile-First Sticky Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(247, 245, 240, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .topbar-row {
+      max-width: 600px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .speaker-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .timer-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--ink);
+      color: #F7F5F0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .jump-tabs {
+      max-width: 600px;
+      margin: 8px auto 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .tab-btn {
+      min-height: 36px;
+      padding: 0 4px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink-2);
+      border-radius: 9px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Main Column */
+    .wrap {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Compact Hero Summary */
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--crimson);
+      margin-bottom: 4px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 6px;
+    }
+
+    .hero-meta {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+    }
+
+    /* Slide Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      scroll-margin-top: 102px;
+    }
+
+    .card.is-live {
+      border: 2px solid var(--crimson);
+      box-shadow: 0 8px 24px rgba(181, 26, 43, 0.12);
+    }
+
+    .card.hidden-focus { display: none; }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .card-head-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .s-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .t-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .wc-tag {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .cue {
+      background: var(--surface);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 13px;
+      color: var(--ink-2);
+      margin-bottom: 12px;
+    }
+
+    .cue strong {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--navy);
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .spoken {
+      font-size: var(--fs);
+      line-height: 1.62;
+      color: var(--ink);
+    }
+
+    .spoken p + p { margin-top: 10px; }
+
+    .key-num {
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .handover {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--crimson-soft);
+      border: 1px solid rgba(181, 26, 43, 0.25);
+      font-size: 14.5px;
+      line-height: 1.48;
+      color: #6B101A;
+    }
+
+    .handover strong {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Compact Q&A Accordion/Cards */
+    .qa-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-margin-top: 102px;
+    }
+
+    .qa-block.hidden-focus { display: none; }
+
+    .qa-heading {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .qa-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .qa-q {
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .qa-a {
+      font-size: 14.5px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+
+    /* Mobile Thumb-Zone Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--bottom-h);
+      z-index: 60;
+      background: rgba(20, 25, 35, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-inner {
+      max-width: 600px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .b-btn {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #F7F5F0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .b-btn-primary {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      flex: 1;
+      max-width: 140px;
+    }
+
+    .b-btn.is-on {
+      background: var(--navy);
+      border-color: #7FA7D8;
+    }
+
+    @media (min-width: 640px) {
+      .wrap { padding: 20px; gap: 16px; }
+      .hero, .card { padding: 22px 24px; }
+      .hero h1 { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <span class="speaker-pill">RAGIL · SLIDE 04–06</span>
+      <span class="timer-badge" id="timer">00:00 / 03:00</span>
+    </div>
+    <nav class="jump-tabs" aria-label="Navigasi Slide">
+      <button type="button" class="tab-btn active" data-target="s04">S04 Data</button>
+      <button type="button" class="tab-btn" data-target="s05">S05 v1→v2</button>
+      <button type="button" class="tab-btn" data-target="s06">S06 Latih</button>
+      <button type="button" class="tab-btn" data-target="qa">Q&amp;A (2)</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-kicker">Teleprompter Mobile · Data Pipeline &amp; Training</div>
+      <h1>Muhammad Ragil (103012300015)</h1>
+      <div class="hero-meta">
+        <span>Slot: <strong>03:00–06:00</strong> (3 menit)</span>
+        <span id="total-wc">Menghitung...</span>
+      </div>
+    </section>
+
+    <!-- SLIDE 04 -->
+    <article class="card" id="s04" data-start="0" data-end="60">
+      <div class="card-head">
+        <div class="card-head-left">
+          <span class="s-tag">SLIDE 04</span>
+          <span class="t-tag">00:00–01:00 (Global 03:00)</span>
+        </div>
+        <span class="wc-tag"></span>
+      </div>
+      <h2 class="card-title">500 Seed EYD + Filter CSUI Tanpa Data Leakage</h2>
+      <div class="cue"><strong>Cue:</strong> Tunjuk baris total <code>520</code> di tabel, lalu 3 kotak bawah.</div>
+      <div class="spoken">
+        <p>Terima kasih Ivander. Seed awal repositori baru berisi <span class="key-num">49 pasang</span>, lalu saya kurasi bertahap menjadi tepat <span class="key-num">500 pasang unik</span> berstandar EYD V—mencakup singkatan klasik, slang 2024–2026 seperti <em>yapping</em> dan <em>fomo</em>, campur kode, serta angka <em>diam2</em>.</p>
+        <p>Di <code>prepare_dataset.py</code>, saya memperbaiki bug parser separator <code>---</code> pada korpus <code>ir-nlp-csui</code> hingga memperoleh <span class="key-num">4.761</span> pasang valid, lalu menyaring ketat spam dan kata non-EYD seperti <em>enggak</em> hingga tersisa <span class="key-num">20</span> pasang terbersih.</p>
+        <p>Total <span class="key-num">520</span> pasang dibagi <em>stratified</em> 80/10/10 menjadi <span class="key-num">416 train, 52 val, 52 test</span>—nol <em>overlap</em> dan <code>pytest</code> <span class="key-num">5/5</span> lolos.</p>
+      </div>
+    </article>
+
+    <!-- SLIDE 05 -->
+    <article class="card" id="s05" data-start="60" data-end="120">
+      <div class="card-head">
+        <div class="card-head-left">
+          <span class="s-tag">SLIDE 05</span>
+          <span class="t-tag">01:00–02:00 (Global 04:00)</span>
+        </div>
+        <span class="wc-tag"></span>
+      </div>
+      <h2 class="card-title">Iterasi v1 ke v2: Jaga Gaya EYD &amp; Kalibrasi Imatrix</h2>
+      <div class="cue"><strong>Cue:</strong> Bandingkan kolom kiri (v1) dengan kolom kanan merah (v2).</div>
+      <div class="spoken">
+        <p>Kami melewati dua eksperimen penuh. Pada <strong>v1</strong> (rasio <span class="key-num">1:1</span>, 407 CSUI + 407 modern, 3 epoch), porsi 50% CSUI ternyata menyeret gaya model menjadi ragam cakapan—masih muncul kata <em>"enggak"</em> dan huruf kecil.</p>
+        <p>Di <strong>v2</strong>, saya menerapkan empat perbaikan: menaikkan korpus EYD modern menjadi <span class="key-num">96,2%</span>, melatih <span class="key-num">4 epoch</span> (<code>lr=1,2e-4</code>, 208 langkah), memilih <code>checkpoint-208</code> berdasarkan uji <code>test.jsonl</code>, serta mengkalibrasi GGUF <code>Q4_K_M</code> dengan <code>llama-imatrix</code> (<span class="key-num">24</span> <em>chunk</em> dari <code>train.jsonl</code>) agar presisi bobot LoRA tetap terjaga.</p>
+      </div>
+    </article>
+
+    <!-- SLIDE 06 -->
+    <article class="card" id="s06" data-start="120" data-end="180">
+      <div class="card-head">
+        <div class="card-head-left">
+          <span class="s-tag">SLIDE 06</span>
+          <span class="t-tag">02:00–03:00 (Global 05:00)</span>
+        </div>
+        <span class="wc-tag"></span>
+      </div>
+      <h2 class="card-title">QLoRA Lokal RTX 2050: Puncak VRAM 1,61 GB</h2>
+      <div class="cue"><strong>Cue:</strong> Tunjuk kurva <em>train loss</em> &amp; titik <code>Step 104</code> vs <code>Step 208</code>.</div>
+      <div class="spoken">
+        <p>Selain notebook Colab T4, pelatihan v2 berjalan <span class="key-num">100% lokal</span> di GPU <strong>RTX 2050 4 GB</strong> (QLoRA 4-bit NF4, <code>bf16</code>, <em>assistant-only masking</em>). Hanya <span class="key-num">1,182%</span> parameter (18,46 juta) yang dilatih dengan puncak VRAM <span class="key-num">1,61 GB</span> selama <span class="key-num">24,7 menit</span>.</p>
+        <p>Menariknya, meski <code>val_loss</code> terendah di step 104 (<span class="key-num">0,6897</span>), <code>checkpoint-208</code> unggul saat diuji karena <em>cross-entropy</em> menghukum keyakinan tinggi pada satu variasi parafrase EYD yang sah, padahal pemetaan slang jauh lebih matang di Epoch 4.</p>
+      </div>
+      <div class="handover">
+        <strong>Transisi ke Silmi</strong>
+        "Hasil lonjakan metrik dan uji kualitatifnya akan dipaparkan oleh Silmi. Silakan Silmi."
+      </div>
+    </article>
+
+    <!-- Q&A BANK RAGIL -->
+    <section class="qa-block" id="qa">
+      <h2 class="qa-heading">Siap Jawab Q&amp;A (Bagian Ragil)</h2>
+      <div class="qa-item">
+        <div class="qa-q">1. Kenapa pilih checkpoint-208, bukan step 104 yang val_loss-nya terendah?</div>
+        <div class="qa-a"><em>Cross-entropy</em> menghukum padanan EYD sah yang beda pilihan kata (mis. <em>"beri tahu"</em> vs <em>"kabari"</em>). Uji pada 52 data <code>test.jsonl</code> membuktikan step 208 unggul <strong>+2,40 ChrF++</strong> (58,80 vs 56,40).</div>
+      </div>
+      <div class="qa-item">
+        <div class="qa-q">2. Apa fungsi llama-imatrix dan apakah bebas data leakage?</div>
+        <div class="qa-a"><code>llama-imatrix</code> menandai bobot paling kritis lewat aktivasi ChatML Indonesia agar kuantisasi 4-bit tetap akurat. Kalibrasi 24 <em>chunk</em> hanya memakai <code>train.jsonl</code>, nol data <code>val</code>/<code>test</code>.</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bottom-bar">
+    <div class="bottom-inner">
+      <button type="button" class="b-btn b-btn-primary" id="btn-timer">Mulai 3:00</button>
+      <button type="button" class="b-btn" id="btn-reset">Reset</button>
+      <button type="button" class="b-btn" id="btn-focus" title="Tampilkan 1 bagian saja">Fokus</button>
+      <button type="button" class="b-btn" id="btn-dec">A-</button>
+      <button type="button" class="b-btn" id="btn-inc">A+</button>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const sections = ['s04', 's05', 's06', 'qa'];
+      const cards = Array.from(document.querySelectorAll('.card'));
+      const tabs = Array.from(document.querySelectorAll('.tab-btn'));
+      const timerEl = document.getElementById('timer');
+      const btnTimer = document.getElementById('btn-timer');
+      const btnReset = document.getElementById('btn-reset');
+      const btnFocus = document.getElementById('btn-focus');
+      const totalWcEl = document.getElementById('total-wc');
+
+      // Word count summary
+      let totalWords = 0;
+      cards.forEach((card) => {
+        const spoken = card.querySelector('.spoken').innerText.trim();
+        const ho = card.querySelector('.handover')
+          ? card.querySelector('.handover').innerText.replace(/^TRANSISI KE SILMI\s*/i, '').trim()
+          : '';
+        const count = `${spoken} ${ho}`.trim().split(/\s+/).filter(Boolean).length;
+        totalWords += count;
+        const wcEl = card.querySelector('.wc-tag');
+        if (wcEl) wcEl.textContent = `${count} kata`;
+      });
+      const wpm = Math.round(totalWords / 3);
+      totalWcEl.innerHTML = `Total: <strong>${totalWords} kata</strong> (~${wpm}/mnt)`;
+
+      // Focus mode + tab switching
+      let focusMode = false;
+      let activeId = 's04';
+
+      function selectTab(id, scroll = true) {
+        activeId = id;
+        tabs.forEach((t) => t.classList.toggle('active', t.dataset.target === id));
+        sections.forEach((sid) => {
+          const el = document.getElementById(sid);
+          if (!el) return;
+          el.classList.toggle('hidden-focus', focusMode && sid !== id);
+        });
+        if (scroll) {
+          const target = document.getElementById(id);
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      tabs.forEach((t) => t.addEventListener('click', () => selectTab(t.dataset.target, true)));
+
+      btnFocus.addEventListener('click', () => {
+        focusMode = !focusMode;
+        btnFocus.classList.toggle('is-on', focusMode);
+        btnFocus.textContent = focusMode ? 'Semua' : 'Fokus';
+        selectTab(activeId, false);
+      });
+
+      // Font sizing
+      let fs = 17;
+      document.getElementById('btn-inc').addEventListener('click', () => {
+        fs = Math.min(24, fs + 1.5);
+        document.documentElement.style.setProperty('--fs', `${fs}px`);
+      });
+      document.getElementById('btn-dec').addEventListener('click', () => {
+        fs = Math.max(14, fs - 1.5);
+        document.documentElement.style.setProperty('--fs', `${fs}px`);
+      });
+
+      // 3-minute local timer with active slide highlight
+      let sec = 0;
+      let iv = null;
+
+      function fmt(s) {
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function syncTimer() {
+        timerEl.textContent = `${fmt(sec)} / 03:00`;
+        cards.forEach((c) => {
+          const st = Number(c.dataset.start);
+          const en = Number(c.dataset.end);
+          const live = iv !== null && sec >= st && sec < en;
+          c.classList.toggle('is-live', live);
+          if (live && focusMode && activeId !== c.id) selectTab(c.id, false);
+        });
+      }
+
+      btnTimer.addEventListener('click', () => {
+        if (iv) {
+          clearInterval(iv);
+          iv = null;
+          btnTimer.textContent = 'Lanjut';
+        } else {
+          iv = setInterval(() => {
+            sec += 1;
+            syncTimer();
+            if (sec >= 180) {
+              clearInterval(iv);
+              iv = null;
+              btnTimer.textContent = 'Selesai';
+            }
+          }, 1000);
+          btnTimer.textContent = 'Jeda';
+          syncTimer();
+        }
+      });
+
+      btnReset.addEventListener('click', () => {
+        if (iv) { clearInterval(iv); iv = null; }
+        sec = 0;
+        btnTimer.textContent = 'Mulai 3:00';
+        syncTimer();
+      });
+    })();
+  </script>
+</body>
+</html>
