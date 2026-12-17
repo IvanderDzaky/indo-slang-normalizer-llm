@@ -75,6 +75,7 @@ presentasi/
   upgrade-plan.md                 Rencana praproduksi editorial, design tokens, dan storyboard 12 menit
   index.html                      Deck presentasi akademik 16:9 interaktif (keyboard + catatan pembicara)
   script-presentasi.html          Naskah bicara presentasi 12 menit terbagi merata (4 pembicara × 3 slide) + timer
+  script-ragil-mobile.html        Script ringkas mobile-first bagian Muhammad Ragil (Slide 04–06, teleprompter HP)
   Presentasi-...-QLoRA.pdf        Deck presentasi PDF 16:9 (12 slide, terverifikasi Visual QA 100%)
   assets/                         Logo resmi Tel-U, grafik 300 DPI, diagram SVG, ikon Lucide, dan screenshot
 tests/
