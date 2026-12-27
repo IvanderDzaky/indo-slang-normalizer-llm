@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Indo Slang Normalizer Hibrida — Qwen 2.5 QLoRA + Dynamic RAG + Guardrail</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F7F5F0;
+      --bg-surface: #EFECE5;
+      --bg-white: #FFFFFF;
+      --border: #DCD5C8;
+      --border-strong: #C4BBA9;
+      --ink: #141923;
+      --ink-2: #434B59;
+      --muted: #5F6878;
+      --accent: #B51A2B;
+      --accent-dark: #8C1220;
+      --accent-soft: #F8E8EA;
+      --ok-bg: #E8F5EE;
+      --ok-ink: #14532D;
+      --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+      --font-body: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.55;
+      font-variant-numeric: tabular-nums;
+    }
+    .container { max-width: 1180px; margin: 0 auto; padding: 22px 18px 48px; }
+    header {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+    .subtitle { color: var(--ink-2); font-size: 0.95rem; margin-top: 6px; max-width: 780px; }
+    .header-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-link {
+      text-decoration: none;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .pill-link:hover { border-color: var(--accent); color: var(--accent); }
+    .pill-link.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-white);
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+    .tab-btn.active { background: var(--ink); color: #F7F5F0; border-color: var(--ink); }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-soft {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .engine-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #9BA5B7;
+      margin-right: 6px;
+    }
+    .status-dot.ready { background: #16A34A; }
+    .status-dot.loading { background: #D97706; }
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+    .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.2s; }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-2);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    textarea, input[type="text"], select {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--bg-white);
+      color: var(--ink);
+    }
+    textarea:focus, input[type="text"]:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .controls-row {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+      margin-top: 12px;
+    }
+    .chk-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.9rem;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .chk-box input { width: auto; accent-color: var(--accent); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-white);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .kpi {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi.winner { background: var(--accent-soft); border-color: var(--accent); }
+    .kpi-lbl { font-family: var(--font-mono); font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .kpi-val { font-family: var(--font-display); font-size: 1.8rem; font-weight: 800; margin-top: 2px; }
+    .kpi.winner .kpi-val { color: var(--accent-dark); }
+    .kpi-sub { font-size: 0.8rem; color: var(--ink-2); }
+    .out-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      min-height: 76px;
+      font-size: 0.98rem;
+      white-space: pre-wrap;
+    }
+    .out-box.hybrid { background: #FFFDFB; border-color: var(--accent); font-weight: 500; }
+    .diff-box {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      line-height: 1.95;
+      font-size: 0.95rem;
+    }
+    .diff-del {
+      background: #FDECEE;
+      color: #8C1220;
+      text-decoration: line-through;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+    }
+    .diff-add {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+    .diff-arrow { color: var(--muted); margin: 0 3px; font-weight: 700; }
+    .audit-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+    }
+    .badge-ok { background: var(--ok-ink); color: #fff; }
+    .badge-warn { background: var(--accent); color: #fff; }
+    .badge-info { background: var(--ink); color: #fff; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .chip {
+      font-size: 0.8rem;
+      font-family: var(--font-mono);
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--ink-2);
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; vertical-align: top; }
+    th { background: var(--bg-surface); font-family: var(--font-mono); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); }
+    tr.win td { background: var(--accent-soft); font-weight: 600; color: var(--ink); }
+    .num { text-align: right; font-family: var(--font-mono); }
+    .table-wrap { overflow-x: auto; max-height: 460px; overflow-y: auto; border: 1px solid var(--border); border-radius: 9px; }
+    .chart-img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-canvas); }
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: var(--bg-surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .note { font-size: 0.84rem; color: var(--muted); }
+    footer {
+      margin-top: 28px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    @media (max-width: 820px) {
+      .grid-2, .grid-3, .controls-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="kicker">Tugas Generative AI · Universitas Telkom · Demo Publik</div>
+        <h1>Normalisasi Bahasa Gaul Hibrida (EYD V)</h1>
+        <p class="subtitle">
+          Arsitektur 3-lapis: <strong>Qwen 2.5 1.5B QLoRA 4-bit</strong> (<code>Q4_K_M + imatrix</code>) +
+          <strong>Dynamic Slang-EYD RAG</strong> (<em>pre-grounding</em> OOV, <em>zero-retrain</em>) +
+          <strong>Guardrail Anti-Halusinasi</strong>.
+        </p>
+      </div>
+      <div class="header-links">
+        <a class="pill-link primary" href="https://huggingface.co/mhmmdragilpy/qwen2.5-gaul-ft-gguf" target="_blank" rel="noopener">Model GGUF (HF Hub)</a>
+        <a class="pill-link" href="https://github.com/IvanderDzaky/indo-slang-normalizer-llm" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="tab-demo">1. Normalisasi Hibrida &amp; WASM LLM</button>
+      <button class="tab-btn" data-tab="tab-rag">2. Dynamic RAG Glosarium (Live)</button>
+      <button class="tab-btn" data-tab="tab-bench">3. Benchmark Explorer (92 Sampel)</button>
+      <button class="tab-btn" data-tab="tab-charts">4. Hasil Ablasi &amp; Grafik</button>
+    </nav>
+
+    <!-- TAB 1: LIVE HYBRID DEMO -->
+    <section id="tab-demo" class="panel active">
+      <div class="card-soft">
+        <div class="engine-bar">
+          <div>
+            <div style="font-weight:700; font-size:0.95rem;">
+              <span id="engine-dot" class="status-dot"></span>
+              <span id="engine-status">Mode Instan Aktif (Dynamic RAG + Guardrail + Explorer Nyata)</span>
+            </div>
+            <div class="note" id="engine-note">
+              Aktifkan model neural <strong><code>qwen2.5-gaul-ft.Q4_K_M.gguf</code></strong> langsung di peramban via WebAssembly (<code>@wllama/wllama</code>, di-cache OPFS) untuk inferensi kalimat bebas tanpa server.
+            </div>
+          </div>
+          <button id="btn-load-wasm" class="btn btn-primary" type="button">Muat Model QLoRA (WASM · 940 MB)</button>
+        </div>
+        <div id="progress-wrap" class="progress-wrap"><div id="progress-fill" class="progress-fill"></div></div>
+      </div>
+
+      <div class="card">
+        <label for="input-text">Kalimat Bahasa Gaul / Singkatan / Campur Kode</label>
+        <textarea id="input-text" rows="2" placeholder="Contoh: gw salfok sm desain slide presentasi km">gw salfok sm desain slide presentasi km</textarea>
+
+        <div class="controls-row">
+          <div>
+            <label for="register-select">Register / Gaya Bahasa Keluaran</label>
+            <select id="register-select">
+              <option value="eyd_standar">EYD V Baku (Dokumen &amp; Laporan)</option>
+              <option value="santun_akademik">Santun Akademik (Chat Dosen / Email Kampus)</option>
+              <option value="profesional_ringkas">Profesional Bisnis (Layanan Publik / Kantor)</option>
+            </select>
+          </div>
+          <label class="chk-box"><input type="checkbox" id="chk-rag" checked /> Dynamic RAG (OOV &amp; EYD)</label>
+          <label class="chk-box"><input type="checkbox" id="chk-guard" checked /> Guardrail &amp; Auto-Retry</label>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-run" class="btn btn-primary" type="button">Jalankan Normalisasi Hibrida</button>
+          <button id="btn-clear" class="btn" type="button">Bersihkan</button>
+        </div>
+
+        <div style="margin-top:12px;">
+          <span class="note"><strong>Contoh uji (terverifikasi dari benchmark Ollama nyata — klik untuk mencoba):</strong></span>
+          <div id="example-chips" class="chips"></div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card" style="margin-bottom:0;">
+          <label id="lbl-left">QLoRA Murni (qwen2.5-gaul-ft tanpa RAG/Guardrail)</label>
+          <div id="out-left" class="out-box">Klik "Jalankan Normalisasi Hibrida" untuk melihat hasil.</div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <label id="lbl-right">Arsitektur Hibrida (QLoRA + Dynamic RAG + Guardrail)</label>
+          <div id="out-right" class="out-box hybrid">Hasil normalisasi baku EYD V akan tampil di sini.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="audit-bar" class="audit-bar">Siap menganalisis kepatuhan EYD V, token OOV, pronomina, arah permintaan, dan bilangan.</div>
+        <label>Visual Diff Per Kata</label>
+        <div id="diff-box" class="diff-box">—</div>
+        <div style="margin-top:14px;">
+          <label>Rincian Deteksi Slang &amp; Perbaikan Guardrail</label>
+          <div class="table-wrap" style="max-height:260px;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Token / Frasa</th>
+                  <th>Kategori</th>
+                  <th>Padanan / Perbaikan</th>
+                  <th>Sumber</th>
+                </tr>
+              </thead>
+              <tbody id="changes-tbody">
+                <tr><td colspan="4" class="note">Belum ada analisis.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LIVE DYNAMIC RAG GLOSSARY -->
+    <section id="tab-rag" class="panel">
+      <div class="card">
+        <h2 style="font-family:var(--font-display); font-size:1.25rem; margin-bottom:6px;">Tambah Istilah Baru Secara Live (Zero-Retrain)</h2>
+        <p class="note" style="margin-bottom:14px;">
+          Tambahkan slang baru atau akronim kampus langsung di memori peramban tanpa melatih ulang model. Langsung aktif pada Tab 1.
+        </p>
+        <div class="grid-2" style="gap:10px;">
+          <div><label for="new-term">Istilah Asal</label><input id="new-term" type="text" placeholder="mis. ngampusin" /></div>
+          <div><label for="new-formal">Padanan Baku EYD V</label><input id="new-formal" type="text" placeholder="mis. pergi ke kampus untuk" /></div>
+          <div>
+            <label for="new-cat">Kategori</label>
+            <select id="new-cat">
+              <option value="custom_oov">custom_oov</option>
+              <option value="slang_oov_2025">slang_oov_2025</option>
+              <option value="kampus_akademik">kampus_akademik</option>
+              <option value="code_switching">code_switching</option>
+              <option value="aturan_eyd_v">aturan_eyd_v</option>
+            </select>
+          </div>
+          <div><label for="new-note">Catatan</label><input id="new-note" type="text" placeholder="Opsional" /></div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-add-term" class="btn btn-primary" type="button">Tambah ke Glosarium Aktif</button>
+          <button id="btn-reset-terms" class="btn" type="button">Hapus Istilah Kustom</button>
+        </div>
+        <div id="rag-status" class="note" style="margin-top:10px;">Memuat glosarium...</div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div><label for="rag-search">Cari Istilah / Padanan</label><input id="rag-search" type="text" placeholder="Ketik kata kunci..." /></div>
+          <div><label for="rag-cat-filter">Filter Kategori</label><select id="rag-cat-filter"><option value="Semua">Semua</option></select></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Istilah</th><th>Padanan Baku</th><th>Kategori</th><th>Prioritas</th><th>Sumber</th><th>Catatan</th></tr>
+            </thead>
+            <tbody id="glossary-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: BENCHMARK EXPLORER -->
+    <section id="tab-bench" class="panel">
+      <div class="card">
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label for="bench-select">Pilih Benchmark</label>
+            <select id="bench-select">
+              <option value="ood">OOD Zero-Leakage (40 Sampel)</option>
+              <option value="in_domain">In-Domain test.jsonl (52 Sampel)</option>
+            </select>
+          </div>
+          <div>
+            <label for="bench-cat">Filter Kategori</label>
+            <select id="bench-cat"><option value="Semua">Semua Kategori</option></select>
+          </div>
+        </div>
+        <div id="bench-count" class="note" style="margin-bottom:10px;">Memuat hasil evaluasi...</div>
+        <div class="table-wrap" style="max-height:540px;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID / Kat.</th>
+                <th>Input Informal</th>
+                <th>QLoRA Murni</th>
+                <th>Hybrid (RAG + Guardrail)</th>
+                <th>Status &amp; Sem.</th>
+              </tr>
+            </thead>
+            <tbody id="bench-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ABLATION CHARTS & LINKS -->
+    <section id="tab-charts" class="panel">
+      <div class="grid-3" id="kpi-summary" style="margin-bottom:16px;"></div>
+
+      <div class="card">
+        <h2 style="font-family:var(--font-display); font-size:1.2rem; margin-bottom:10px;">Tabel Ablasi 4-Konfigurasi (Ollama Lokal + MiniLM-L12-v2)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Benchmark</th>
+                <th>Konfigurasi</th>
+                <th class="num">ChrF++ (↑)</th>
+                <th class="num">WER (↓)</th>
+                <th class="num">CER (↓)</th>
+                <th class="num">Semantic (↑)</th>
+                <th class="num">Pass (%)</th>
+                <th class="num">Lat. (s)</th>
+              </tr>
+            </thead>
+            <tbody id="ablation-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card" style="margin-bottom:0;">
+          <label>Ablasi 4-Konfigurasi (In-Domain vs OOD)</label>
+          <img class="chart-img" src="./assets/hybrid_ablation_ood.png" alt="Grafik Ablasi 4-Konfigurasi In-Domain vs OOD" />
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <label>Lonjakan Kinerja Per Kategori OOD</label>
+          <img class="chart-img" src="./assets/ood_category_breakdown.png" alt="Grafik Lonjakan Per Kategori OOD" />
+        </div>
+      </div>
+
+      <div class="card">
+        <label>Kurva Training vs Validation Loss QLoRA 4-Bit (RTX 2050, VRAM 1,61 GB)</label>
+        <img class="chart-img" src="./assets/loss_curve.png" alt="Kurva Training vs Validation Loss QLoRA 4-bit" style="max-width:780px;" />
+      </div>
+    </section>
+
+    <footer>
+      <span>Tim Generative AI Universitas Telkom: Ivander Dzaky · Muhammad Ragil · Ahmad Rifqy · Silmi Sila Nia</span>
+      <span>
+        <a href="https://github.com/IvanderDzaky/indo-slang-normalizer-llm" target="_blank" rel="noopener">GitHub</a> ·
+        <a href="https://huggingface.co/mhmmdragilpy/qwen2.5-gaul-ft-gguf" target="_blank" rel="noopener">HF Model GGUF</a> ·
+        <a href="https://drive.google.com/file/d/1Acty4zS3OucnTrdn48l80anDe-5_5anI/view?usp=drivesdk" target="_blank" rel="noopener">Google Drive Mirror</a>
+      </span>
+    </footer>
+  </div>
+
+  <script type="module">
+    const MODEL_URL = "https://huggingface.co/mhmmdragilpy/qwen2.5-gaul-ft-gguf/resolve/main/qwen2.5-gaul-ft.Q4_K_M.gguf";
+    const SYSTEM_PROMPT = "Kamu adalah asisten normalisasi bahasa Indonesia. Ubah kalimat bahasa gaul, singkatan, atau bahasa tidak baku menjadi kalimat bahasa Indonesia yang baku dan sesuai EYD tanpa mengubah makna aslinya. Berikan hanya hasil kalimat bakunya.";
+
+    const CAT_LABELS = {
+      slang_oov_2025: "Slang Gen-Z / OOV",
+      custom_oov: "Glosarium Kustom (Live RAG)",
+      kampus_akademik: "Kampus / Akademik",
+      singkatan_klasik: "Singkatan Klasik",
+      code_switching: "Code-Switching ID-EN",
+      aturan_eyd_v: "Koreksi EYD V",
+    };
+
+    const EYD_RULES = [
+      [/\bsatu\s+belas\b/gi, "sebelas", "Bilangan 'satu belas' -> 'sebelas'"],
+      [/\bberitahu\b/gi, "beri tahu", "EYD V 'beritahu' -> 'beri tahu'"],
+      [/\bmemberitahu\b/gi, "memberi tahu", "EYD V 'memberitahu' -> 'memberi tahu'"],
+      [/\bterimakasih\b/gi, "terima kasih", "EYD V 'terimakasih' -> 'terima kasih'"],
+      [/\bsekedar\b/gi, "sekadar", "KBBI 'sekedar' -> 'sekadar'"],
+      [/\banalisa\b/gi, "analisis", "KBBI 'analisa' -> 'analisis'"],
+      [/\bpraktek\b/gi, "praktik", "KBBI 'praktek' -> 'praktik'"],
+      [/\bijin\b/gi, "izin", "KBBI 'ijin' -> 'izin'"],
+      [/\bresiko\b/gi, "risiko", "KBBI 'resiko' -> 'risiko'"],
+      [/\baktifitas\b/gi, "aktivitas", "KBBI 'aktifitas' -> 'aktivitas'"],
+      [/\bapotik\b/gi, "apotek", "KBBI 'apotik' -> 'apotek'"],
+      [/\bantri\b/gi, "antre", "KBBI 'antri' -> 'antre'"],
+      [/\bsistim\b/gi, "sistem", "KBBI 'sistim' -> 'sistem'"],
+      [/\btehnik\b/gi, "teknik", "KBBI 'tehnik' -> 'teknik'"],
+      [/\bnasehat\b/gi, "nasihat", "KBBI 'nasehat' -> 'nasihat'"],
+      [/\bkarir\b/gi, "karier", "KBBI 'karir' -> 'karier'"],
+      [/\batlit\b/gi, "atlet", "KBBI 'atlit' -> 'atlet'"],
+      [/\bjaman\b/gi, "zaman", "KBBI 'jaman' -> 'zaman'"],
+      [/\bdimana\b/gi, "di mana", "EYD V 'dimana' -> 'di mana'"],
+      [/\bdisini\b/gi, "di sini", "EYD V 'disini' -> 'di sini'"],
+      [/\bhandphone\b/gi, "telepon genggam", "Padanan baku 'handphone' -> 'telepon genggam'"],
+    ];
+
+    const CURATED_INPUTS = [
+      "gw salfok sm desain slide presentasi km",
+      "klo ikut ukm robotika, beban sks msh aman ga?",
+      "sekedar info, jadwal praktek lab pindah jam 11",
+      "dia nge-ghosting gw padahal kemaren udah janji diskusi",
+      "gw lg bokek jd blm bs checkout barang preloved itu",
+      "tlg japri dosbing bwt tanya jadwal sempro bsk",
+      "gw mau komplain soal refund pesanan yg blm cair",
+      "gw gbs ikut kls bsk",
+    ];
+
+    let glossary = [];
+    let benchData = null;
+    let sampleLookup = new Map();
+    let wllama = null;
+    let wllamaModuleReady = false;
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    // Pre-verify @wllama/wllama@4.1.0 ESM availability without downloading 940MB weights yet
+    window.__wllamaReady = false;
+    import("https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js")
+      .then((mod) => {
+        wllamaModuleReady = Boolean(mod && mod.Wllama);
+        window.__wllamaReady = wllamaModuleReady;
+      })
+      .catch((err) => {
+        console.warn("Wllama module preload skipped:", err);
+      });
+
+    function switchTab(id) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === id));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === id));
+    }
+    document.querySelectorAll(".tab-btn").forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+    function matchCase(orig, repl) {
+      return orig && orig[0] === orig[0].toUpperCase() && orig[0] !== orig[0].toLowerCase()
+        ? repl[0].toUpperCase() + repl.slice(1)
+        : repl;
+    }
+
+    function retrieveGlossary(text, mode = "oov_only", topK = 8) {
+      const lowered = (text || "").toLowerCase();
+      const collapsed = lowered.replace(/(.)\1{2,}/g, "$1");
+      const candidates = [];
+      for (const entry of glossary) {
+        const isCustom = entry.source === "custom";
+        if (mode === "oov_only" && !isCustom && !["oov", "eyd_rule"].includes(entry.priority)) continue;
+        const forms = [entry.term, ...(entry.aliases || [])].filter(Boolean).sort((a, b) => b.length - a.length);
+        for (const form of forms) {
+          const f = form.toLowerCase();
+          const re = new RegExp(`(?<![a-z0-9])${escRe(f)}(?![a-z0-9])`, "i");
+          if (re.test(lowered) || (f.length >= 4 && re.test(collapsed))) {
+            candidates.push({ ...entry, matched_form: form });
+            break;
+          }
+        }
+      }
+      const rank = { custom: 0, oov: 1, eyd_rule: 2, core: 3 };
+      candidates.sort((a, b) => (a.source === "custom" ? 0 : rank[a.priority] ?? 4) - (b.source === "custom" ? 0 : rank[b.priority] ?? 4) || b.term.length - a.term.length);
+      return candidates.slice(0, topK);
+    }
+
+    function preGround(text, hits) {
+      let out = text;
+      const sorted = [...hits].sort((a, b) => (b.matched_form || b.term).length - (a.matched_form || a.term).length);
+      for (const h of sorted) {
+        const form = h.matched_form || h.term;
+        const re = new RegExp(`(?<![a-z0-9])${escRe(form)}(?![a-z0-9])`, "gi");
+        out = out.replace(re, h.formal);
+      }
+      return out.replace(/\s+/g, " ").trim();
+    }
+
+    function applyGuardrail(src, raw, ragHits) {
+      let text = (raw || "").trim().split(/\r?\n/)[0].trim();
+      text = text.replace(/^(hasil(?:\s+normalisasi)?|kalimat\s+baku|output|jawaban)\s*[:\-]\s*/i, "").trim();
+      if (text.length >= 2 && ((text.startsWith('"') && text.endsWith('"')) || (text.startsWith("'") && text.endsWith("'")))) {
+        text = text.slice(1, -1).trim();
+      }
+      const fixes = [];
+      for (const [re, repl, note] of EYD_RULES) {
+        let changed = false;
+        text = text.replace(re, (m) => { changed = true; return matchCase(m, repl); });
+        if (changed) fixes.push(note);
+      }
+      text = text.replace(/\s+([,?!.])/g, "$1").replace(/\s+/g, " ").trim();
+      if (text && text[0] === text[0].toLowerCase() && /[a-z]/i.test(text[0])) {
+        text = text[0].toUpperCase() + text.slice(1);
+        fixes.push("Kapitalisasi awal kalimat");
+      }
+      const isQ = src.trim().endsWith("?") || /\b(apa|apakah|kenapa|knp|gmn|gimana|kapan|dimana|bolehkah|blh|siapa|berapa)\b/i.test(src);
+      if (text && !/[.?!]$/.test(text)) {
+        const punct = isQ && !/\b(tolong|tlg|mohon)\b/i.test(src) ? "?" : ".";
+        text += punct;
+        fixes.push(`Menambahkan tanda baca akhir '${punct}'`);
+      }
+
+      const issues = [];
+      const has1 = /\b(gw|gue|aku|sy|saya)\b/i.test(src);
+      const has2 = /\b(lu|lo|km|kamu|anda)\b/i.test(src);
+      if (has1 && has2 && !/\b(anda|kamu|saudara|bapak|ibu)\b/i.test(text)) {
+        issues.push({ code: "pronoun_shift", message: "Pronomina orang kedua (km/lu/kamu/Anda) bergeser atau hilang." });
+      }
+      if (/\b(blh|boleh|bisa|mau)\s+(pinjem|pinjam)\b/i.test(src) && /\bmeminjamkan\b/i.test(text)) {
+        issues.push({ code: "direction_flip", message: "Arah permintaan terbalik: 'meminjam' menjadi 'meminjamkan'." });
+      }
+      if (/\bghosting\b/i.test(src) && !/\b(telpon|telepon|nelpon|menelepon|call)\b/i.test(src) && /\bmenelepon\b/i.test(text)) {
+        issues.push({ code: "hallucination_detail", message: "Detail 'menelepon' muncul tanpa konteks telepon." });
+      }
+      const residual = [];
+      for (const h of ragHits) {
+        const f = (h.matched_form || h.term).toLowerCase();
+        if (f !== h.formal.toLowerCase() && new RegExp(`(?<![a-z0-9])${escRe(f)}(?![a-z0-9])`, "i").test(text)) {
+          residual.push(f);
+        }
+      }
+      if (residual.length) {
+        issues.push({ code: "residual_slang", message: `Slang belum terpadankan: ${residual.join(", ")}.` });
+      }
+      return { text, fixes, issues, passed: issues.length === 0 };
+    }
+
+    function formatRegister(core, reg) {
+      if (!core || reg === "eyd_standar") return core;
+      if (reg === "santun_akademik") {
+        let body = core.replace(/^Tolong\s+/, "Mohon perkenan Bapak/Ibu untuk ").replace(/^Boleh(?:kah)?\s+saya\s+/, "Apakah diperkenankan saya ");
+        const first = body.split(/\s+/)[0] || "";
+        if (!["Saya", "Anda", "Bapak", "Ibu", "Apakah", "Mohon", "Pak", "Bu"].includes(first) && body.length > 1) {
+          body = body[0].toLowerCase() + body.slice(1);
+        }
+        return `Selamat pagi/siang Bapak/Ibu. Mohon izin menyampaikan, ${body} Terima kasih atas perhatiannya.`;
+      }
+      let body = core.replace(/^Tolong\s+/, "Mohon bantuannya untuk ").replace(/\bkamu\b/gi, "Anda");
+      if (body && /[a-z]/.test(body[0])) body = body[0].toUpperCase() + body.slice(1);
+      return /terima kasih\.$/i.test(body) ? body : `${body} Terima kasih.`;
+    }
+
+    function renderWordDiff(src, tgt) {
+      const sTok = (src || "").trim().split(/\s+/).filter(Boolean);
+      const tTok = (tgt || "").trim().split(/\s+/).filter(Boolean);
+      const sLow = sTok.map((t) => t.toLowerCase().replace(/[.,?!]/g, ""));
+      const tLow = tTok.map((t) => t.toLowerCase().replace(/[.,?!]/g, ""));
+      const tSet = new Set(tLow);
+      const sSet = new Set(sLow);
+      const deleted = sTok.filter((t, i) => !tSet.has(sLow[i]));
+      const out = [];
+      let delIdx = 0;
+      for (let i = 0; i < tTok.length; i++) {
+        if (sSet.has(tLow[i])) {
+          out.push(`<span>${esc(tTok[i])}</span>`);
+        } else {
+          if (delIdx < deleted.length) {
+            out.push(`<span class="diff-del">${esc(deleted[delIdx++])}</span><span class="diff-arrow">&rarr;</span>`);
+          }
+          out.push(`<span class="diff-add">${esc(tTok[i])}</span>`);
+        }
+      }
+      while (delIdx < deleted.length) {
+        out.push(`<span class="diff-del">${esc(deleted[delIdx++])}</span>`);
+      }
+      return out.join(" ");
+    }
+
+    function buildChatML(system, user) {
+      return `<|im_start|>system\n${system}<|im_end|>\n<|im_start|>user\n${user}<|im_end|>\n<|im_start|>assistant\n`;
+    }
+
+    async function loadWasmModel() {
+      const btn = document.getElementById("btn-load-wasm");
+      const dot = document.getElementById("engine-dot");
+      const st = document.getElementById("engine-status");
+      const note = document.getElementById("engine-note");
+      const pw = document.getElementById("progress-wrap");
+      const pf = document.getElementById("progress-fill");
+      btn.disabled = true;
+      dot.className = "status-dot loading";
+      pw.style.display = "block";
+      st.textContent = "Memuat @wllama/wllama@4.1.0 & mengunduh GGUF (940 MB, cache OPFS)...";
+      try {
+        const [{ Wllama }, wasmMod] = await Promise.all([
+          import("https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/index.js"),
+          import("https://cdn.jsdelivr.net/npm/@wllama/wllama@4.1.0/esm/wasm-from-cdn.js"),
+        ]);
+        wllama = new Wllama(wasmMod.default);
+        await wllama.loadModelFromUrl(MODEL_URL, {
+          n_ctx: 1024,
+          useCache: true,
+          progressCallback: ({ loaded, total }) => {
+            if (total > 0) {
+              const pct = Math.min(100, Math.round((loaded / total) * 100));
+              pf.style.width = `${pct}%`;
+              st.textContent = `Mengunduh qwen2.5-gaul-ft.Q4_K_M.gguf: ${pct}% (${(loaded / 1048576).toFixed(1)} / ${(total / 1048576).toFixed(1)} MB)`;
+            }
+          },
+        });
+        dot.className = "status-dot ready";
+        st.textContent = "Model QLoRA WASM Aktif di Browser (Inferensi Penuh Tanpa Server)";
+        note.innerHTML = "Bobot <code>qwen2.5-gaul-ft.Q4_K_M.gguf</code> tersimpan di cache OPFS peramban Anda.";
+        btn.textContent = "Model WASM Siap";
+      } catch (err) {
+        console.error(err);
+        dot.className = "status-dot";
+        st.textContent = "Gagal memuat model WASM — Mode Instan tetap aktif.";
+        note.textContent = `Detail: ${err.message}. Anda tetap dapat menguji RAG, Guardrail, dan seluruh 92 sampel benchmark nyata.`;
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("btn-load-wasm").addEventListener("click", loadWasmModel);
+
+    async function runNormalization() {
+      const src = document.getElementById("input-text").value.trim();
+      if (!src) return;
+      const reg = document.getElementById("register-select").value;
+      const useRag = document.getElementById("chk-rag").checked;
+      const useGuard = document.getElementById("chk-guard").checked;
+
+      const ragHits = useRag ? retrieveGlossary(src, "oov_only", 8) : [];
+      const allHits = retrieveGlossary(src, "all", 12);
+      const grounded = useRag ? preGround(src, ragHits) : src;
+      const cached = sampleLookup.get(src.toLowerCase());
+
+      let leftOut = "";
+      let coreOut = "";
+      let modeTag = "";
+      let latencyTxt = "instan";
+
+      if (wllama) {
+        const btn = document.getElementById("btn-run");
+        btn.disabled = true;
+        btn.textContent = "Menjalankan WASM LLM...";
+        const t0 = performance.now();
+        try {
+          const rPlain = await wllama.createCompletion({
+            prompt: buildChatML(SYSTEM_PROMPT, src),
+            temperature: 0.1,
+            top_p: 0.9,
+            max_tokens: 128,
+            stop: ["<|im_start|>", "<|im_end|>"],
+            stream: false,
+          });
+          leftOut = (rPlain.choices?.[0]?.text || "").trim();
+          const rHyb = await wllama.createCompletion({
+            prompt: buildChatML(SYSTEM_PROMPT, grounded),
+            temperature: 0.1,
+            top_p: 0.9,
+            max_tokens: 128,
+            stop: ["<|im_start|>", "<|im_end|>"],
+            stream: false,
+          });
+          coreOut = (rHyb.choices?.[0]?.text || "").trim();
+          latencyTxt = `${((performance.now() - t0) / 1000).toFixed(2)} dtk (WASM browser)`;
+          modeTag = "WASM LLM Live";
+        } catch (err) {
+          coreOut = `Error WASM: ${err.message}`;
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Jalankan Normalisasi Hibrida";
+        }
+      } else if (cached) {
+        leftOut = cached.qlora.prediction;
+        coreOut = cached.hybrid.prediction;
+        latencyTxt = `${cached.hybrid.latency_sec.toFixed(2)} dtk (hasil Ollama terverifikasi)`;
+        modeTag = "Benchmark Ollama Nyata";
+      } else {
+        leftOut = "(Muat Model QLoRA WASM untuk inferensi neural kalimat bebas di browser.)";
+        coreOut = grounded;
+        modeTag = "Sandbox Pre-Grounding + Guardrail";
+      }
+
+      const guard = useGuard ? applyGuardrail(src, coreOut, ragHits) : { text: coreOut, fixes: [], issues: [], passed: true };
+      const finalOut = formatRegister(guard.text, reg);
+      const eydScore = Math.max(0, 100 - guard.issues.length * 22);
+
+      document.getElementById("out-left").textContent = leftOut;
+      document.getElementById("out-right").textContent = finalOut;
+      document.getElementById("diff-box").innerHTML = renderWordDiff(src, guard.text);
+
+      const badge = guard.passed
+        ? `<span class="badge badge-ok">${guard.fixes.length ? "PASS (Auto-Fixed)" : "PASS"}</span>`
+        : `<span class="badge badge-warn">PERINGATAN (${guard.issues.length} isu)</span>`;
+      const hitNames = ragHits.map((h) => `<code>${esc(h.matched_form || h.term)}</code>`).join(", ") || "tidak ada";
+      let auditHtml = `${badge} &nbsp;<span class="badge badge-info">${esc(modeTag)}</span> &nbsp;|&nbsp; <strong>Skor EYD V:</strong> ${eydScore}/100 &nbsp;|&nbsp; <strong>Latensi:</strong> ${esc(latencyTxt)}<br/><strong>Konteks Dynamic RAG:</strong> ${hitNames}`;
+      if (guard.fixes.length) auditHtml += `<br/><strong>Perbaikan Guardrail:</strong> ${esc(guard.fixes.join("; "))}`;
+      if (guard.issues.length) auditHtml += `<br/><strong>Catatan Audit:</strong> ${esc(guard.issues.map((i) => i.message).join("; "))}`;
+      document.getElementById("audit-bar").innerHTML = auditHtml;
+
+      const tbody = document.getElementById("changes-tbody");
+      const rows = [];
+      for (const h of allHits) {
+        rows.push(`<tr><td><code>${esc(h.matched_form || h.term)}</code></td><td>${esc(CAT_LABELS[h.category] || h.category)}</td><td>${esc(h.formal)}</td><td>${h.source === "custom" ? "Live RAG (Custom)" : `Glosarium (${esc(h.priority)})`}</td></tr>`);
+      }
+      for (const f of guard.fixes) {
+        rows.push(`<tr><td><em>(pasca-generasi)</em></td><td>Guardrail EYD V</td><td>${esc(f)}</td><td>Guardrail Otomatis</td></tr>`);
+      }
+      tbody.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="4" class="note">Tidak ada istilah slang/perbaikan terdeteksi.</td></tr>`;
+    }
+
+    document.getElementById("btn-run").addEventListener("click", runNormalization);
+    document.getElementById("btn-clear").addEventListener("click", () => {
+      document.getElementById("input-text").value = "";
+      document.getElementById("out-left").textContent = "—";
+      document.getElementById("out-right").textContent = "—";
+      document.getElementById("diff-box").textContent = "—";
+      document.getElementById("changes-tbody").innerHTML = `<tr><td colspan="4" class="note">Belum ada analisis.</td></tr>`;
+    });
+
+    function renderGlossary() {
+      const q = document.getElementById("rag-search").value.trim().toLowerCase();
+      const cat = document.getElementById("rag-cat-filter").value;
+      const filtered = glossary.filter((e) => {
+        if (cat !== "Semua" && e.category !== cat) return false;
+        const hay = `${e.term} ${e.formal} ${e.category} ${e.note || ""} ${(e.aliases || []).join(" ")}`.toLowerCase();
+        return !q || hay.includes(q);
+      });
+      document.getElementById("glossary-tbody").innerHTML = filtered.map((e) =>
+        `<tr><td><code>${esc(e.term)}</code></td><td>${esc(e.formal)}</td><td>${esc(e.category)}</td><td>${esc(e.priority)}</td><td>${e.source === "custom" ? "custom" : "glossary"}</td><td>${esc(e.note || "")}</td></tr>`
+      ).join("");
+      document.getElementById("rag-status").innerHTML = `Menampilkan <strong>${filtered.length}</strong> dari <strong>${glossary.length}</strong> entri glosarium aktif.`;
+    }
+
+    document.getElementById("rag-search").addEventListener("input", renderGlossary);
+    document.getElementById("rag-cat-filter").addEventListener("change", renderGlossary);
+    document.getElementById("btn-add-term").addEventListener("click", () => {
+      const term = document.getElementById("new-term").value.trim();
+      const formal = document.getElementById("new-formal").value.trim();
+      const category = document.getElementById("new-cat").value;
+      const note = document.getElementById("new-note").value.trim() || "Istilah kustom ditambahkan live di browser.";
+      if (!term || !formal) {
+        document.getElementById("rag-status").textContent = "Istilah asal dan padanan baku tidak boleh kosong.";
+        return;
+      }
+      glossary = glossary.filter((e) => e.term.toLowerCase() !== term.toLowerCase());
+      glossary.unshift({ term, formal, category, priority: "oov", aliases: [], note, source: "custom" });
+      document.getElementById("new-term").value = "";
+      document.getElementById("new-formal").value = "";
+      document.getElementById("new-note").value = "";
+      renderGlossary();
+      document.getElementById("rag-status").innerHTML = `Berhasil menambahkan <code>${esc(term)}</code> &rarr; <strong>${esc(formal)}</strong> (total: <strong>${glossary.length}</strong> entri). Uji langsung di Tab 1!`;
+    });
+    document.getElementById("btn-reset-terms").addEventListener("click", () => {
+      glossary = glossary.filter((e) => e.source !== "custom");
+      renderGlossary();
+    });
+
+    function renderBenchExplorer() {
+      if (!benchData) return;
+      const bk = document.getElementById("bench-select").value;
+      const catFilter = document.getElementById("bench-cat").value;
+      const qList = benchData.benchmarks[bk].qlora.samples;
+      const hList = benchData.benchmarks[bk].hybrid.samples;
+      const cats = [...new Set(hList.map((s) => s.category))].sort();
+      const catSel = document.getElementById("bench-cat");
+      if (catSel.dataset.bk !== bk) {
+        catSel.innerHTML = `<option value="Semua">Semua Kategori</option>` + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+        catSel.dataset.bk = bk;
+      }
+      const rows = [];
+      for (let i = 0; i < hList.length; i++) {
+        const h = hList[i];
+        const q = qList[i];
+        if (catFilter !== "Semua" && h.category !== catFilter && catSel.value !== "Semua") continue;
+        const badge = h.guardrail_passed ? `<span class="badge badge-ok">PASS</span>` : `<span class="badge badge-warn">WARN</span>`;
+        const dSem = (h.semantic_similarity - q.semantic_similarity);
+        const dTxt = `${dSem >= 0 ? "+" : ""}${dSem.toFixed(4)}`;
+        rows.push(`<tr>
+          <td><code>${esc(h.id)}</code><div class="note">${esc(h.category)}</div></td>
+          <td>${esc(h.informal)}</td>
+          <td style="color:var(--ink-2);">${esc(q.prediction)}<div class="note">Sem: ${q.semantic_similarity.toFixed(4)}</div></td>
+          <td><strong>${esc(h.prediction)}</strong>${h.fixes_applied?.length ? `<div class="note">Fix: ${esc(h.fixes_applied.join("; "))}</div>` : ""}${h.retry_accepted ? `<div class="note">Guided retry diterima</div>` : ""}</td>
+          <td>${badge}<div class="note">Sem: ${h.semantic_similarity.toFixed(4)} (${dTxt})</div></td>
+        </tr>`);
+      }
+      document.getElementById("bench-tbody").innerHTML = rows.join("");
+      document.getElementById("bench-count").innerHTML = `Menampilkan <strong>${rows.length}</strong> sampel terverifikasi dari <code>hybrid_ablation_results.json</code>.`;
+    }
+    document.getElementById("bench-select").addEventListener("change", () => {
+      document.getElementById("bench-cat").value = "Semua";
+      renderBenchExplorer();
+    });
+    document.getElementById("bench-cat").addEventListener("change", renderBenchExplorer);
+
+    function renderAblationSummary() {
+      if (!benchData) return;
+      const idH = benchData.benchmarks.in_domain.hybrid.metrics;
+      const oodH = benchData.benchmarks.ood.hybrid.metrics;
+      const oodQ = benchData.benchmarks.ood.qlora.metrics;
+      document.getElementById("kpi-summary").innerHTML = `
+        <div class="kpi winner"><div class="kpi-lbl">ChrF++ OOD (n=40)</div><div class="kpi-val">${oodH.chrf.toFixed(2).replace(".", ",")}</div><div class="kpi-sub">+${(oodH.chrf - oodQ.chrf).toFixed(2).replace(".", ",")} vs QLoRA (${oodQ.chrf.toFixed(2).replace(".", ",")})</div></div>
+        <div class="kpi"><div class="kpi-lbl">ChrF++ In-Domain (n=52)</div><div class="kpi-val">${idH.chrf.toFixed(2).replace(".", ",")}</div><div class="kpi-sub">Sem ${idH.semantic_similarity.toFixed(4).replace(".", ",")} · Pass ${idH.guardrail_pass_rate.toFixed(1).replace(".", ",")}%</div></div>
+        <div class="kpi"><div class="kpi-lbl">Semantic OOD / Guardrail</div><div class="kpi-val">${oodH.semantic_similarity.toFixed(4).replace(".", ",")}</div><div class="kpi-sub">Guardrail Pass ${oodH.guardrail_pass_rate.toFixed(1).replace(".", ",")}% · +0,04 dtk overhead</div></div>
+      `;
+      const tbodyRows = [];
+      for (const [bk, bLabel] of [["in_domain", "In-Domain (52)"], ["ood", "OOD Zero-Leak (40)"]]) {
+        for (const cid of ["base", "base_rag", "qlora", "hybrid"]) {
+          const entry = benchData.benchmarks[bk][cid];
+          const m = entry.metrics;
+          tbodyRows.push(`<tr class="${cid === "hybrid" ? "win" : ""}">
+            <td>${bLabel}</td>
+            <td>${esc(entry.label)}</td>
+            <td class="num">${m.chrf.toFixed(2)}</td>
+            <td class="num">${m.wer.toFixed(4)}</td>
+            <td class="num">${m.cer.toFixed(4)}</td>
+            <td class="num">${m.semantic_similarity.toFixed(4)}</td>
+            <td class="num">${m.guardrail_pass_rate.toFixed(1)}%</td>
+            <td class="num">${m.mean_latency_sec.toFixed(2)}</td>
+          </tr>`);
+        }
+      }
+      document.getElementById("ablation-tbody").innerHTML = tbodyRows.join("");
+    }
+
+    async function init() {
+      const [gResp, bResp] = await Promise.all([
+        fetch("./data/eyd_slang_glossary.json"),
+        fetch("./data/hybrid_ablation_results.json"),
+      ]);
+      glossary = (await gResp.json()).map((e) => ({ ...e, source: "glossary" }));
+      benchData = await bResp.json();
+
+      for (const bk of ["in_domain", "ood"]) {
+        const qSamples = benchData.benchmarks[bk].qlora.samples;
+        const hSamples = benchData.benchmarks[bk].hybrid.samples;
+        for (let i = 0; i < hSamples.length; i++) {
+          sampleLookup.set(hSamples[i].informal.trim().toLowerCase(), { qlora: qSamples[i], hybrid: hSamples[i] });
+        }
+      }
+
+      const cats = [...new Set(glossary.map((e) => e.category))].sort();
+      document.getElementById("rag-cat-filter").innerHTML =
+        `<option value="Semua">Semua</option>` + cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+
+      const chips = document.getElementById("example-chips");
+      chips.innerHTML = CURATED_INPUTS.map((s) => `<button type="button" class="chip" data-txt="${esc(s)}">${esc(s)}</button>`).join("");
+      chips.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => {
+        document.getElementById("input-text").value = c.dataset.txt;
+        runNormalization();
+      }));
+
+      window.__appLoaded = { glossaryCount: glossary.length, inDomainCount: benchData.benchmarks.in_domain.hybrid.samples.length, oodCount: benchData.benchmarks.ood.hybrid.samples.length };
+      renderGlossary();
+      renderBenchExplorer();
+      renderAblationSummary();
+      runNormalization();
+    }
+
+    init().catch((err) => {
+      console.error("Init error:", err);
+      document.getElementById("rag-status").textContent = `Gagal memuat data: ${err.message}`;
+    });
+  </script>
+</body>
+</html>

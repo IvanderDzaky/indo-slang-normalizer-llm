@@ -96,22 +96,28 @@ Atau dengan `curl`:
 curl http://localhost:11434/api/tags
 ```
 
-## 4. Deployment Publik (Hugging Face Spaces Docker & Gradio Share)
+## 4. Deployment Publik (Hugging Face Spaces Live & Gradio Share)
 
-Selain mode lokal Ollama, proyek ini menyediakan paket deployment publik berbasis **Docker + `llama-cpp-python` + Gradio 6.x** di `deployment/hf_space/` sehingga dosen dan penguji dapat mengakses demo langsung melalui peramban publik tanpa memasang Ollama secara lokal.
+Aplikasi publik **telah aktif dan dapat diakses tanpa login** di:
 
-### Opsi A — Publikasi ke Hugging Face Spaces (Permanen, Gratis)
+- **Hugging Face Space Publik (Static + WebAssembly `llama.cpp`):** [https://huggingface.co/spaces/mhmmdragilpy/indo-slang-normalizer-llm](https://huggingface.co/spaces/mhmmdragilpy/indo-slang-normalizer-llm)
+- **Direct App URL:** [https://mhmmdragilpy-indo-slang-normalizer-llm.static.hf.space](https://mhmmdragilpy-indo-slang-normalizer-llm.static.hf.space)
+- **Model GGUF Publik (Hugging Face Hub):** [https://huggingface.co/mhmmdragilpy/qwen2.5-gaul-ft-gguf](https://huggingface.co/mhmmdragilpy/qwen2.5-gaul-ft-gguf)
 
-1. Login sekali ke akun Hugging Face Hub (token berizin *write*):
+### Opsi A — Publikasi Ulang ke Hugging Face Spaces
+
+1. Login sekali ke akun Hugging Face Hub:
    ```bash
    hf auth login
    ```
-2. Pastikan berkas `qwen2.5-gaul-ft.Q4_K_M.gguf` berada di `deployment/` atau root repositori, lalu jalankan skrip publikasi otomatis:
+2. Mode **gratis permanen** (default `--sdk static`, memakai `@wllama/wllama@4.1.0` langsung di browser + cache OPFS):
    ```bash
-   python deployment/hf_space/deploy_to_hf.py
+   python deployment/hf_space/deploy_to_hf.py --sdk static --skip-gguf-upload
    ```
-   Skrip otomatis mengunggah model ke repositori publik `<username>/qwen2.5-gaul-ft-gguf`, membuat Space Docker `<username>/indo-slang-normalizer-llm`, menyetel variabel lingkungan `HF_MODEL_REPO`, dan mengunggah berkas runtime minimal (`Dockerfile`, `src/`, `configs/`, `data/glossary/`, `docs/benchmarks/`, `deployment/app.py`).
-3. Tunggu proses *build* Docker selesai di Hugging Face Spaces; URL publik Space (`https://huggingface.co/spaces/<username>/indo-slang-normalizer-llm`) dapat langsung dibuka melalui peramban.
+3. Mode **Docker Gradio server** (`--sdk docker`, membutuhkan langganan HF PRO untuk `cpu-basic` atau server Docker mandiri):
+   ```bash
+   python deployment/hf_space/deploy_to_hf.py --sdk docker
+   ```
 
 ### Opsi B — Tautan Publik Cepat via Gradio `--share`
 
