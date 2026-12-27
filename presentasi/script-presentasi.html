@@ -914,7 +914,7 @@
       <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk tangkapan layar Gradio 4-tab di kiri (badge <code>PASS 100/100</code> + diff), lalu 3 kotak kanan (4 Tab, Docker HF Spaces, <code>--share</code>).</div>
       <div class="spoken-text">
         <p>Terima kasih Silmi. Antarmuka <code>deployment/app.py</code> kini kami tingkatkan ke <strong>Gradio 6.x empat tab</strong>: tab Normalisasi Hibrida lengkap dengan visual <em>diff</em> dan tiga pilihan register, tab Dynamic RAG Glosarium untuk menambah slang baru <em>live</em> tanpa <em>re-training</em>, tab Batch CSV/TXT hingga 100 baris, dan tab Ringkasan Benchmark.</p>
-        <p>Selain backend Ollama lokal yang berjalan dengan nol galat konsol dan <strong>17/17 <code>pytest</code> PASS</strong>, kami juga menyediakan paket deployment publik berbasis <strong>Docker Hugging Face Spaces</strong> di <code>deployment/hf_space/</code> lengkap dengan skrip publikasi satu perintah, opsi cepat <code>--share</code>, dan tautan publik model GGUF di Google Drive.</p>
+        <p>Selain backend Ollama lokal yang berjalan dengan nol galat konsol dan <strong>17/17 <code>pytest</code> PASS</strong>, sistem sudah <strong>live secara publik</strong> di <strong>Hugging Face Space</strong> (<code>mhmmdragilpy/indo-slang-normalizer-llm</code>) berbasis WebAssembly <code>llama.cpp</code> yang memuat bobot GGUF langsung dari Hugging Face Hub (<code>mhmmdragilpy/qwen2.5-gaul-ft-gguf</code>) tanpa perlu server backend berbayar.</p>
       </div>
     </article>
 
@@ -950,7 +950,7 @@
       <div class="cue-box"><strong>Cue Layar:</strong> Sapukan pandangan pada empat kartu puncak (<code>72,73</code>, <code>61,49</code>, <code>95–98%</code>, <code>17/17</code>) dan tautan GitHub + HF Spaces.</div>
       <div class="spoken-text">
         <p>Sebagai penutup, arsitektur hibrida QLoRA + Dynamic RAG + Guardrail berhasil membedakan proyek kami dari normalisator generik sekaligus menutup kebutuhan deployment publik: skor ChrF++ OOD mencapai <strong>72,73</strong> (+17,29 di atas QLoRA murni), In-Domain <strong>61,49</strong>, Guardrail Pass <strong>95 hingga 98,1%</strong> dengan tambahan latensi hanya 0,04 detik, serta seluruh <strong>17/17 unit test <code>pytest</code></strong> lulus.</p>
-        <p>Seluruh kode sumber, riwayat PR #1–#11, laporan akhir PDF MiKTeX, deck presentasi PDF, tautan model Drive, dan paket Docker Hugging Face Spaces siap diakses di repositori GitHub kami. Terima kasih atas perhatian Bapak dosen dan rekan-rekan sekalian; silakan ajukan pertanyaan.</p>
+        <p>Demo publik live dapat langsung dibuka di <strong>Hugging Face Space</strong> <code>mhmmdragilpy/indo-slang-normalizer-llm</code>, sementara seluruh kode sumber, riwayat PR #1–#12, model GGUF publik, laporan akhir PDF MiKTeX, dan deck presentasi PDF tersedia terbuka di GitHub kami. Terima kasih atas perhatian Bapak dosen dan rekan-rekan sekalian; silakan ajukan pertanyaan.</p>
       </div>
     </article>
 

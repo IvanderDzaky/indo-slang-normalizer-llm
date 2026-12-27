@@ -1,13 +1,13 @@
 ---
 title: Indo Slang Normalizer Hybrid (QLoRA + RAG + Guardrail)
-emoji: 🇮🇩
+emoji: 📝
 colorFrom: red
 colorTo: gray
 sdk: docker
 app_port: 7860
 pinned: false
 license: mit
-short_description: Normalisasi bahasa gaul ke EYD V dengan Qwen 2.5 QLoRA, RAG, dan Guardrail
+short_description: Normalisasi bahasa gaul ke EYD V (Qwen 2.5 QLoRA + RAG)
 ---
 
 # Normalisasi Bahasa Gaul ke Bahasa Indonesia Baku (Arsitektur Hibrida)

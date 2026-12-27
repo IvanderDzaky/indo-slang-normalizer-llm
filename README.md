@@ -6,6 +6,7 @@
 ![Serving](https://img.shields.io/badge/Local%20Serving-Ollama%20%2B%20Gradio-blueviolet)
 ![Tests](https://img.shields.io/badge/Tests-pytest%2017%2F17%20passing-brightgreen)
 ![Architecture](https://img.shields.io/badge/Hybrid-QLoRA%20%2B%20Dynamic%20RAG%20%2B%20Guardrail-crimson)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Hugging%20Face%20Space-yellow)](https://huggingface.co/spaces/mhmmdragilpy/indo-slang-normalizer-llm)
 
 Proyek NLP berbasis **arsitektur hibrida tiga lapis** untuk menormalisasi kalimat bahasa gaul, singkatan chat, slang Gen-Z/media sosial (2024–2026), istilah akademik kampus, dan *code-switching* Indonesia–Inggris menjadi **bahasa Indonesia baku sesuai EYD V** tanpa mengubah makna aslinya.
 
@@ -17,10 +18,10 @@ Proyek NLP berbasis **arsitektur hibrida tiga lapis** untuk menormalisasi kalima
 5. **Dual Deployment (Publik & Lokal):** Siap dijalankan lokal via **Ollama** maupun dipublikasikan ke **Hugging Face Spaces Docker** ([`deployment/hf_space/`](deployment/hf_space/), `llama-cpp-python` tanpa Ollama).
 
 > [!IMPORTANT]
-> **Info Deployment (Publik & Lokal)**
-> - **Paket Deployment Publik (Hugging Face Spaces Docker):** [`deployment/hf_space/`](deployment/hf_space/) — publikasi 1 perintah lewat `hf auth login && python deployment/hf_space/deploy_to_hf.py` (lihat [`deployment/hf_space/README.md`](deployment/hf_space/README.md)).
-> - **Tautan Publik Instan (Demo Langsung):** `python deployment/app.py --share` menghasilkan tautan `https://*.gradio.live`.
-> - **Bobot Model Publik (Google Drive, 940,4 MB, tanpa login):** [Unduh `qwen2.5-gaul-ft.Q4_K_M.gguf`](https://drive.google.com/file/d/1Acty4zS3OucnTrdn48l80anDe-5_5anI/view?usp=drivesdk)
+> **Info Deployment (Publik Live & Lokal)**
+> - **Live Public Demo (Hugging Face Static Space — WebAssembly `llama.cpp` + RAG + Guardrail + Explorer, gratis & permanen):** [Buka Space Publik](https://huggingface.co/spaces/mhmmdragilpy/indo-slang-normalizer-llm) · [Direct App URL](https://mhmmdragilpy-indo-slang-normalizer-llm.static.hf.space)
+> - **Model GGUF Publik (Hugging Face Hub, `Q4_K_M + imatrix`, 940,4 MB):** [`mhmmdragilpy/qwen2.5-gaul-ft-gguf`](https://huggingface.co/mhmmdragilpy/qwen2.5-gaul-ft-gguf) · [Mirror Google Drive](https://drive.google.com/file/d/1Acty4zS3OucnTrdn48l80anDe-5_5anI/view?usp=drivesdk)
+> - **Skrip Publikasi & Paket Lokal/Docker:** [`deployment/hf_space/`](deployment/hf_space/) (`--sdk static` default gratis; `--sdk docker` untuk HF PRO/self-hosted) · Tautan cepat `python deployment/app.py --share`
 > - **Panduan Lengkap Lokal & Publik:** [deployment/TROUBLESHOOTING.md](deployment/TROUBLESHOOTING.md)
 
 > [!NOTE]
