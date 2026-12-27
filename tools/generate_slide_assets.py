@@ -380,24 +380,24 @@ def write_architecture_svg() -> None:
   <!-- Shared Config Backbone Bar -->
   <rect x="24" y="274" width="1632" height="62" rx="10" fill="{BG_SURFACE}" stroke="{BORDER}" stroke-width="1.5"/>
   <text x="52" y="311" font-family="IBM Plex Mono, Consolas, monospace" font-size="16" font-weight="700" fill="{ACCENT}">configs/model_config.yaml:</text>
-  <text x="336" y="311" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16" fill="{INK_SECONDARY}">System Prompt EYD, Qwen2.5-1.5B-Instruct, LoRA r=16/α=16 (7 modul), temp=0.1, top_p=0.9</text>
+  <text x="336" y="311" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16" fill="{INK_SECONDARY}">System Prompt EYD · LoRA r=16/α=16 · OOV Pre-Grounding · Retry=1</text>
 
   <!-- Vertical connector ticks -->
   <line x1="152" y1="242" x2="152" y2="274" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
   <line x1="428" y1="242" x2="428" y2="274" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
   <line x1="704" y1="242" x2="704" y2="274" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
-  <line x1="980" y1="242" x2="980" y2="274" stroke="{ACCENT}" stroke-width="1.5" stroke-dasharray="4 4"/>
-  <line x1="1256" y1="242" x2="1256" y2="274" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="980" y1="242" x2="980" y2="274" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
+  <line x1="1256" y1="242" x2="1256" y2="274" stroke="{ACCENT}" stroke-width="1.5" stroke-dasharray="4 4"/>
   <line x1="1532" y1="242" x2="1532" y2="274" stroke="{BORDER}" stroke-width="1.5" stroke-dasharray="4 4"/>
 
   <!-- Stage 1 -->
   <g transform="translate(24, 18)">
     <rect width="256" height="224" rx="12" fill="{BG_WHITE}" stroke="{BORDER}" stroke-width="1.5"/>
     <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="{INK_MUTED}">01</text>
-    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="{INK_PRIMARY}">Korpus Sumber</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="{INK_PRIMARY}">Korpus</text>
     <line x1="22" y1="92" x2="234" y2="92" stroke="{BORDER}" stroke-width="1"/>
-    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">500 seed EYD</text>
-    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">ir-nlp-csui (4.761)</text>
+    <text x="22" y="130" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">500 seed + CSUI</text>
+    <text x="22" y="162" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">143 entri RAG</text>
   </g>
 
   <line x1="280" y1="130" x2="298" y2="130" stroke="{INK_SECONDARY}" stroke-width="2" marker-end="url(#arrow)"/>
@@ -406,11 +406,10 @@ def write_architecture_svg() -> None:
   <g transform="translate(300, 18)">
     <rect width="256" height="224" rx="12" fill="{BG_WHITE}" stroke="{BORDER}" stroke-width="1.5"/>
     <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="{INK_MUTED}">02</text>
-    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="{INK_PRIMARY}">Filter &amp; Split</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="{INK_PRIMARY}">Split Data</text>
     <line x1="22" y1="92" x2="234" y2="92" stroke="{BORDER}" stroke-width="1"/>
-    <text x="22" y="128" font-family="IBM Plex Mono, Consolas, monospace" font-size="14.5" fill="{INK_PRIMARY}">prepare_dataset.py</text>
-    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">Stratified 80/10/10</text>
-    <text x="22" y="188" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="{INK_MUTED}">0 overlap</text>
+    <text x="22" y="130" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">416/52/52 ChatML</text>
+    <text x="22" y="162" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">40 OOD (0 leak)</text>
   </g>
 
   <line x1="556" y1="130" x2="574" y2="130" stroke="{INK_SECONDARY}" stroke-width="2" marker-end="url(#arrow)"/>
@@ -419,38 +418,36 @@ def write_architecture_svg() -> None:
   <g transform="translate(576, 18)">
     <rect width="256" height="224" rx="12" fill="{BG_WHITE}" stroke="{BORDER}" stroke-width="1.5"/>
     <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="{INK_MUTED}">03</text>
-    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="{INK_PRIMARY}">ChatML JSONL</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="{INK_PRIMARY}">QLoRA 4-Bit</text>
     <line x1="22" y1="92" x2="234" y2="92" stroke="{BORDER}" stroke-width="1"/>
-    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">416/52/52 baris</text>
-    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">Maks. 144 token</text>
-    <text x="22" y="188" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="{INK_MUTED}">pytest 5/5</text>
+    <text x="22" y="130" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">NF4 bf16, 4 ep</text>
+    <text x="22" y="162" font-family="IBM Plex Mono, Consolas, monospace" font-size="14.5" fill="{INK_MUTED}">VRAM 1,61 GB</text>
   </g>
 
-  <line x1="832" y1="130" x2="850" y2="130" stroke="{ACCENT}" stroke-width="2.2" marker-end="url(#arrow-accent)"/>
+  <line x1="832" y1="130" x2="850" y2="130" stroke="{INK_SECONDARY}" stroke-width="2" marker-end="url(#arrow)"/>
 
-  <!-- Stage 4 (Accent Focus) -->
+  <!-- Stage 4 -->
   <g transform="translate(852, 18)">
-    <rect width="256" height="224" rx="12" fill="{ACCENT_SOFT}" stroke="{ACCENT}" stroke-width="2"/>
-    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="{ACCENT}">04</text>
-    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="{INK_PRIMARY}">QLoRA 4-Bit</text>
-    <line x1="22" y1="92" x2="234" y2="92" stroke="{ACCENT}" stroke-opacity="0.35" stroke-width="1"/>
-    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_PRIMARY}">NF4 bf16, 4 epoch</text>
-    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_PRIMARY}">Assistant masking</text>
-    <rect x="22" y="176" width="182" height="30" rx="6" fill="{ACCENT}"/>
-    <text x="32" y="196" font-family="IBM Plex Mono, Consolas, monospace" font-size="13.5" font-weight="700" fill="{BG_WHITE}">VRAM 1,61GB, 24,7m</text>
+    <rect width="256" height="224" rx="12" fill="{BG_WHITE}" stroke="{BORDER}" stroke-width="1.5"/>
+    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="{INK_MUTED}">04</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="{INK_PRIMARY}">GGUF Imatrix</text>
+    <line x1="22" y1="92" x2="234" y2="92" stroke="{BORDER}" stroke-width="1"/>
+    <text x="22" y="130" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">Q4_K_M + imatrix</text>
+    <text x="22" y="162" font-family="IBM Plex Mono, Consolas, monospace" font-size="14.5" fill="{INK_MUTED}">940,4 MB</text>
   </g>
 
-  <line x1="1108" y1="130" x2="1126" y2="130" stroke="{INK_SECONDARY}" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="1108" y1="130" x2="1126" y2="130" stroke="{ACCENT}" stroke-width="2.2" marker-end="url(#arrow-accent)"/>
 
-  <!-- Stage 5 -->
+  <!-- Stage 5 (Accent Differentiator) -->
   <g transform="translate(1128, 18)">
-    <rect width="256" height="224" rx="12" fill="{BG_WHITE}" stroke="{BORDER}" stroke-width="1.5"/>
-    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="{INK_MUTED}">05</text>
-    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="{INK_PRIMARY}">GGUF Imatrix</text>
-    <line x1="22" y1="92" x2="234" y2="92" stroke="{BORDER}" stroke-width="1"/>
-    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">Merge step-208</text>
-    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">Q4_K_M+imatrix</text>
-    <text x="22" y="188" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="{INK_MUTED}">940,4MB</text>
+    <rect width="256" height="224" rx="12" fill="{ACCENT_SOFT}" stroke="{ACCENT}" stroke-width="2"/>
+    <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="{ACCENT}">05 PEMBEDA</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="{INK_PRIMARY}">RAG + Guardrail</text>
+    <line x1="22" y1="92" x2="234" y2="92" stroke="{ACCENT}" stroke-opacity="0.35" stroke-width="1"/>
+    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16" fill="{INK_PRIMARY}">Pre-ground OOV</text>
+    <text x="22" y="156" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16" fill="{INK_PRIMARY}">EYD &amp; retry</text>
+    <rect x="22" y="176" width="166" height="30" rx="6" fill="{ACCENT}"/>
+    <text x="34" y="196" font-family="IBM Plex Mono, Consolas, monospace" font-size="13.5" font-weight="700" fill="{BG_WHITE}">Zero-Retrain</text>
   </g>
 
   <line x1="1384" y1="130" x2="1402" y2="130" stroke="{INK_SECONDARY}" stroke-width="2" marker-end="url(#arrow)"/>
@@ -459,11 +456,10 @@ def write_architecture_svg() -> None:
   <g transform="translate(1404, 18)">
     <rect width="252" height="224" rx="12" fill="{BG_WHITE}" stroke="{BORDER}" stroke-width="1.5"/>
     <text x="22" y="40" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" font-weight="700" fill="{INK_MUTED}">06</text>
-    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="{INK_PRIMARY}">Ollama &amp; UI</text>
+    <text x="22" y="74" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="{INK_PRIMARY}">Dual Serving</text>
     <line x1="22" y1="92" x2="230" y2="92" stroke="{BORDER}" stroke-width="1"/>
-    <text x="22" y="128" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">Modelfile ChatML</text>
-    <text x="22" y="158" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16.5" fill="{INK_SECONDARY}">Gradio 6.x</text>
-    <text x="22" y="188" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="{INK_MUTED}">ChrF++/WER/CER</text>
+    <text x="22" y="130" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16" fill="{INK_SECONDARY}">Ollama + Docker</text>
+    <text x="22" y="162" font-family="IBM Plex Sans, Segoe UI, sans-serif" font-size="16" fill="{INK_SECONDARY}">Gradio 4-Tab</text>
   </g>
 </svg>
 '''
@@ -500,8 +496,8 @@ def write_cover_motif_svg() -> None:
   <!-- Model Engine Pill -->
   <g transform="translate(56, 320)">
     <rect width="528" height="110" rx="14" fill="{INK_PRIMARY}"/>
-    <text x="264" y="46" text-anchor="middle" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="{BG_WHITE}">Qwen2.5-1.5B + QLoRA 4-Bit</text>
-    <text x="264" y="80" text-anchor="middle" font-family="IBM Plex Mono, Consolas, monospace" font-size="14.5" fill="#E6B8BE">ChatML, GGUF Q4_K_M, Ollama Lokal</text>
+    <text x="264" y="46" text-anchor="middle" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="{BG_WHITE}">QLoRA + Dynamic RAG + Guardrail</text>
+    <text x="264" y="80" text-anchor="middle" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="#E6B8BE">Qwen2.5-1.5B · Ollama &amp; HF Spaces</text>
   </g>
 
   <line x1="320" y1="430" x2="320" y2="478" stroke="{ACCENT}" stroke-width="2.5" marker-end="url(#c-arrow)"/>
@@ -522,6 +518,104 @@ def write_cover_motif_svg() -> None:
     (ASSETS / "diagrams/cover_motifs.svg").write_text(svg, encoding="utf-8")
 
 
+def generate_hybrid_ablation_chart() -> None:
+    """300 DPI grouped bar chart: 4-way ablation In-Domain vs OOD (ChrF++ & Semantic)."""
+    data = json.loads((ROOT / "docs/benchmarks/hybrid_ablation_results.json").read_text(encoding="utf-8"))
+    order = ["base", "base_rag", "qlora", "hybrid"]
+    labels = ["Base\n1.5B", "Base +\nRAG", "QLoRA\nMurni", "Hybrid\n(QLoRA+RAG\n+Guardrail)"]
+
+    id_chrf = [data["benchmarks"]["in_domain"][k]["metrics"]["chrf"] for k in order]
+    ood_chrf = [data["benchmarks"]["ood"][k]["metrics"]["chrf"] for k in order]
+    id_sem = [data["benchmarks"]["in_domain"][k]["metrics"]["semantic_similarity"] * 100 for k in order]
+    ood_sem = [data["benchmarks"]["ood"][k]["metrics"]["semantic_similarity"] * 100 for k in order]
+
+    fig, axes = plt.subplots(1, 2, figsize=(9.2, 4.9), dpi=300)
+    fig.patch.set_facecolor(BG_CANVAS)
+    x = np.arange(len(order))
+    w = 0.34
+
+    panels = [
+        (axes[0], "ChrF++ (↑ lebih baik)", id_chrf, ood_chrf, 86, ""),
+        (axes[1], "Semantic Similarity ×100 (↑)", id_sem, ood_sem, 108, "%"),
+    ]
+    for ax, title, v_id, v_ood, ylim, suf in panels:
+        ax.set_facecolor(BG_CANVAS)
+        ax.grid(axis="y", zorder=0, alpha=0.85)
+        ax.spines["top"].set_visible(False)
+        ax.spines["right"].set_visible(False)
+
+        b_id = ax.bar(x - w / 2, v_id, w, label="In-Domain (52)", color=SLATE_DARK, zorder=3)
+        b_ood = ax.bar(x + w / 2, v_ood, w, label="OOD Zero-Leak (40)", color=[BASELINE, "#7C8698", "#5A6577", ACCENT], zorder=3)
+
+        ax.set_xticks(x)
+        ax.set_xticklabels(labels, fontsize=8.8)
+        ax.get_xticklabels()[-1].set_fontweight("bold")
+        ax.get_xticklabels()[-1].set_color(ACCENT_DARK)
+        ax.set_ylim(0, ylim)
+        ax.set_title(title, fontsize=10.8, fontweight="bold", loc="left", pad=10, color=INK_PRIMARY)
+
+        for bar, val in zip(b_id, v_id):
+            ax.text(bar.get_x() + bar.get_width() / 2, val + 1.2, f"{val:.1f}".replace(".", ","), ha="center", va="bottom", fontsize=7.8, color=INK_SECONDARY)
+        for idx, (bar, val) in enumerate(zip(b_ood, v_ood)):
+            col = ACCENT_DARK if idx == 3 else INK_PRIMARY
+            wt = "bold" if idx == 3 else "normal"
+            ax.text(bar.get_x() + bar.get_width() / 2, val + 1.2, f"{val:.1f}".replace(".", ","), ha="center", va="bottom", fontsize=7.9, fontweight=wt, color=col)
+
+    axes[0].legend(loc="upper left", frameon=True, facecolor=BG_WHITE, edgecolor=BORDER, fontsize=8.2)
+    fig.tight_layout(pad=0.9)
+    out_slide = ASSETS / "charts/hybrid_ablation_ood_editorial.png"
+    fig.savefig(out_slide, dpi=300, facecolor=BG_CANVAS)
+    plt.close(fig)
+    shutil.copyfile(out_slide, ROOT / "docs/assets/hybrid_ablation_ood.png")
+    shutil.copyfile(out_slide, ROOT / "laporan/hybrid_ablation_ood.png")
+
+
+def generate_ood_category_chart() -> None:
+    """300 DPI horizontal comparison QLoRA vs Hybrid across 4 OOD categories (ChrF++)."""
+    data = json.loads((ROOT / "docs/benchmarks/hybrid_ablation_results.json").read_text(encoding="utf-8"))
+    cats = [
+        ("slang_oov_2025", "Slang OOV 2025\n(0 di train)"),
+        ("kampus_akademik", "Kampus &\nAkademik"),
+        ("chat_real_codemix", "Chat Real &\nCode-Mix"),
+        ("jebakan_guardrail", "Jebakan EYD &\nGuardrail"),
+    ]
+    labels = [lbl for _, lbl in cats]
+    q_vals = [data["benchmarks"]["ood"]["qlora"]["by_category"][k]["chrf"] for k, _ in cats]
+    h_vals = [data["benchmarks"]["ood"]["hybrid"]["by_category"][k]["chrf"] for k, _ in cats]
+    h_pass = [data["benchmarks"]["ood"]["hybrid"]["by_category"][k]["guardrail_pass_rate"] for k, _ in cats]
+
+    fig, ax = plt.subplots(figsize=(6.4, 4.9), dpi=300)
+    fig.patch.set_facecolor(BG_CANVAS)
+    ax.set_facecolor(BG_CANVAS)
+
+    y = np.arange(len(cats))
+    h = 0.34
+    b1 = ax.barh(y - h / 2, q_vals, h, label="QLoRA Murni", color=BASELINE, zorder=3)
+    b2 = ax.barh(y + h / 2, h_vals, h, label="Hybrid (RAG+Guardrail)", color=ACCENT, zorder=3)
+
+    ax.grid(axis="x", zorder=0, alpha=0.85)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=9.2, fontweight="bold")
+    ax.set_xlim(0, 102)
+    ax.set_xlabel("Skor ChrF++ per Kategori OOD (↑)", fontsize=9.5, fontweight="bold", labelpad=8)
+    ax.set_title("Lonjakan Per Kategori OOD (n=10 / kategori)", fontsize=10.8, fontweight="bold", loc="left", pad=10, color=INK_PRIMARY)
+
+    for bar, val in zip(b1, q_vals):
+        ax.text(val + 1.0, bar.get_y() + bar.get_height() / 2, f"{val:.1f}".replace(".", ","), va="center", ha="left", fontsize=8.3, color=INK_SECONDARY)
+    for bar, val, p_rate in zip(b2, h_vals, h_pass):
+        ax.text(val + 1.0, bar.get_y() + bar.get_height() / 2, f"{val:.1f} ({p_rate:.0f}%)".replace(".", ","), va="center", ha="left", fontsize=8.3, fontweight="bold", color=ACCENT_DARK)
+
+    ax.legend(loc="lower right", frameon=True, facecolor=BG_WHITE, edgecolor=BORDER, fontsize=8.2)
+    fig.tight_layout(pad=0.9)
+    out_slide = ASSETS / "charts/ood_category_editorial.png"
+    fig.savefig(out_slide, dpi=300, facecolor=BG_CANVAS)
+    plt.close(fig)
+    shutil.copyfile(out_slide, ROOT / "docs/assets/ood_category_breakdown.png")
+    shutil.copyfile(out_slide, ROOT / "laporan/ood_category_breakdown.png")
+
+
 def main() -> int:
     setup_dirs()
     stage_static_assets()
@@ -530,6 +624,8 @@ def main() -> int:
     generate_loss_curve()
     generate_ablation_progression()
     generate_error_reduction_chart()
+    generate_hybrid_ablation_chart()
+    generate_ood_category_chart()
     write_architecture_svg()
     write_cover_motif_svg()
     print("All visual assets generated successfully in:", ASSETS)

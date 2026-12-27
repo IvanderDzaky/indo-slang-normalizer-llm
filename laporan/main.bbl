@@ -1,4 +1,4 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{badanbahasa2022eyd}
 {Badan Pengembangan dan Pembinaan Bahasa}.
@@ -31,6 +31,14 @@ Edward~J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean
 \newblock In {\em International Conference on Learning Representations (ICLR)},
   2022.
 
+\bibitem{lewis2020rag}
+Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir
+  Karpukhin, Naman Goyal, Heinrich K{\"u}ttler, Mike Lewis, Wen-tau Yih, Tim
+  Rockt{\"a}schel, Sebastian Riedel, and Douwe Kiela.
+\newblock Retrieval-augmented generation for knowledge-intensive {NLP} tasks.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  volume~33, pages 9459--9474, 2020.
+
 \bibitem{popovic2017chrf}
 Maja Popovi{\'c}.
 \newblock {chrF++}: words helping character n-grams.
@@ -47,5 +55,12 @@ Matt Post.
 {Qwen Team}.
 \newblock Qwen2.5 technical report.
 \newblock {\em arXiv preprint arXiv:2412.15115}, 2024.
+
+\bibitem{reimers2019sbert}
+Nils Reimers and Iryna Gurevych.
+\newblock Sentence-{BERT}: Sentence embeddings using siamese {BERT}-networks.
+\newblock In {\em Proceedings of the 2019 Conference on Empirical Methods in
+  Natural Language Processing (EMNLP)}, pages 3982--3992. Association for
+  Computational Linguistics, 2019.
 
 \end{thebibliography}

@@ -26,8 +26,8 @@
   <!-- Model Engine Pill -->
   <g transform="translate(56, 320)">
     <rect width="528" height="110" rx="14" fill="#141923"/>
-    <text x="264" y="46" text-anchor="middle" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">Qwen2.5-1.5B + QLoRA 4-Bit</text>
-    <text x="264" y="80" text-anchor="middle" font-family="IBM Plex Mono, Consolas, monospace" font-size="14.5" fill="#E6B8BE">ChatML, GGUF Q4_K_M, Ollama Lokal</text>
+    <text x="264" y="46" text-anchor="middle" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-size="22" font-weight="700" fill="#FFFFFF">QLoRA + Dynamic RAG + Guardrail</text>
+    <text x="264" y="80" text-anchor="middle" font-family="IBM Plex Mono, Consolas, monospace" font-size="14" fill="#E6B8BE">Qwen2.5-1.5B · Ollama &amp; HF Spaces</text>
   </g>
 
   <line x1="320" y1="430" x2="320" y2="478" stroke="#B51A2B" stroke-width="2.5" marker-end="url(#c-arrow)"/>

@@ -24,9 +24,9 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 
 **File fokus:** `configs/model_config.yaml`, `tests/test_prompt_and_model.py`, dan konfigurasi LoRA di `notebooks/finetune_qwen25_qlora.ipynb`.
 
-- [ ] Jaga konsistensi system prompt dan template ChatML Qwen 2.5.
-- [ ] Tentukan hyperparameter LoRA dan pastikan selaras dengan konfigurasi proyek.
-- [ ] Jalankan `python -m pytest`; pastikan seluruh unit test lolos.
+- [x] Jaga konsistensi system prompt dan template ChatML Qwen 2.5.
+- [x] Tentukan hyperparameter LoRA dan pastikan selaras dengan konfigurasi proyek.
+- [x] Jalankan `python -m pytest`; pastikan seluruh unit test lolos.
 
 ### Muhammad Ragil (103012300015) — Data Pipeline & Training Engineer
 
@@ -69,5 +69,6 @@ Panduan kerja internal proyek **indo-slang-normalizer-llm**. Setiap anggota meng
 2. **Tahap 2 — Ragil:** dataset JSONL tervalidasi dan model GGUF selesai dilatih.
 3. **Tahap 3 — Ahmad Rifqy Khalid:** model Ollama dan UI Gradio berjalan lokal.
 4. **Tahap 4 — Silmi:** metrik evaluasi dan screenshot terkumpul; tutorial `README.md` difinalisasi.
+5. **Tahap 5 — Diferensiasi Hibrida & Paket Deployment Publik:** `src/` (`SlangGlossaryRAG` berstrategi *pre-grounding*, `NormalizationGuardrail`, `SemanticFidelityScorer`, `diff_analyzer`, `HybridNormalizerPipeline`, dual backend `ollama`/`llama_cpp`), glosarium `data/glossary/eyd_slang_glossary.json`, benchmark OOD `data/benchmarks/ood_eval.jsonl`, ablasi 4-konfigurasi `tests/evaluate_hybrid.py`, UI Gradio 6.x 4-tab, serta paket Docker Hugging Face Spaces `deployment/hf_space/`.
 
 Serahkan keluaran tahap berikutnya melalui PR atau tautan artefak yang dapat diakses tim. Sertakan instruksi menjalankan dan catatan kendala agar tahap penerima dapat memverifikasi hasil.

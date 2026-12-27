@@ -95,3 +95,38 @@ Atau dengan `curl`:
 ```bash
 curl http://localhost:11434/api/tags
 ```
+
+## 4. Deployment Publik (Hugging Face Spaces Docker & Gradio Share)
+
+Selain mode lokal Ollama, proyek ini menyediakan paket deployment publik berbasis **Docker + `llama-cpp-python` + Gradio 6.x** di `deployment/hf_space/` sehingga dosen dan penguji dapat mengakses demo langsung melalui peramban publik tanpa memasang Ollama secara lokal.
+
+### Opsi A — Publikasi ke Hugging Face Spaces (Permanen, Gratis)
+
+1. Login sekali ke akun Hugging Face Hub (token berizin *write*):
+   ```bash
+   hf auth login
+   ```
+2. Pastikan berkas `qwen2.5-gaul-ft.Q4_K_M.gguf` berada di `deployment/` atau root repositori, lalu jalankan skrip publikasi otomatis:
+   ```bash
+   python deployment/hf_space/deploy_to_hf.py
+   ```
+   Skrip otomatis mengunggah model ke repositori publik `<username>/qwen2.5-gaul-ft-gguf`, membuat Space Docker `<username>/indo-slang-normalizer-llm`, menyetel variabel lingkungan `HF_MODEL_REPO`, dan mengunggah berkas runtime minimal (`Dockerfile`, `src/`, `configs/`, `data/glossary/`, `docs/benchmarks/`, `deployment/app.py`).
+3. Tunggu proses *build* Docker selesai di Hugging Face Spaces; URL publik Space (`https://huggingface.co/spaces/<username>/indo-slang-normalizer-llm`) dapat langsung dibuka melalui peramban.
+
+### Opsi B — Tautan Publik Cepat via Gradio `--share`
+
+Saat demonstrasi langsung dari laptop dengan Ollama lokal aktif, jalankan:
+
+```bash
+python deployment/app.py --share
+```
+
+Gradio akan mencetak tautan `https://*.gradio.live` yang aktif selama proses berjalan.
+
+### Opsi C — Menjalankan Backend `llama_cpp` Secara Lokal
+
+```bash
+python deployment/app.py --backend llama_cpp --server-name 0.0.0.0 --server-port 7860
+```
+
+Pastikan variabel lingkungan `FT_GGUF_PATH` (atau berkas default `deployment/qwen2.5-gaul-ft.Q4_K_M.gguf`), `HF_MODEL_REPO`, atau `MODEL_GGUF_URL` tersedia.

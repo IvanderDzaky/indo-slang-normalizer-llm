@@ -578,9 +578,9 @@
 
           <div>
             <div class="cover-kicker">Tugas Generative AI 2026</div>
-            <h1 class="cover-title">Fine-Tuning Qwen 2.5 1.5B dengan QLoRA 4-Bit untuk Normalisasi Bahasa Gaul ke EYD V</h1>
+            <h1 class="cover-title">Arsitektur Hibrida Qwen 2.5 1.5B: QLoRA, Dynamic RAG, dan Guardrail EYD V</h1>
             <p class="cover-subtitle">
-              Kurasi 500 seed slang 2024–2026, QLoRA 4-bit lokal, GGUF <code>imatrix</code>, dan Ollama + Gradio.
+              Normalisasi bahasa gaul, slang OOV 2025–2026, dan campur kode dengan <em>pre-grounding</em> glosarium hidup serta deployment publik.
             </p>
           </div>
 
@@ -620,13 +620,13 @@
     <!-- ============================================================ -->
     <!-- SLIDE 02 — LAYOUT B: TWO-ROW ASYMMETRIC SPLIT                -->
     <!-- ============================================================ -->
-    <section class="slide" data-notes="[0:45-1:45] Mengapa normalisasi bahasa gaul Indonesia menantang? Komunikasi digital dipenuhi singkatan konsonan, slang Gen-Z 2024-2026, dan campur kode ID-EN. Kamus statis gagal membaca konteks, korpus lama masih memakai ragam cakapan, dan LLM kecil zero-shot membiarkan singkatan utuh. Kami merancang sistem lokal berstandar EYD V tanpa API awan.">
+    <section class="slide" data-notes="[0:45-1:45] Mengapa normalisasi bahasa gaul generik tidak cukup? Dari 11 kelompok, 4 mengerjakan topik serupa. Fine-tuning murni Qwen 2.5 1.5B masih gagal pada slang OOV baru (kalcer, salfok, dosbing), pergeseran pronomina, arah permintaan meminjamkan, dan bilangan satu belas. Pembeda kami adalah arsitektur hibrida tiga lapis: QLoRA, Dynamic RAG zero-retrain, dan Guardrail EYD V.">
       <div class="slide-header">
         <div class="meta-row">
-          <span class="meta-kicker">01 Latar Belakang &amp; Masalah</span>
+          <span class="meta-kicker">01 Masalah &amp; Diferensiasi</span>
           <span>0:45–1:45</span>
         </div>
-        <h2 class="action-title">Kamus Statis dan Zero-Shot LLM Gagal Menangkap Slang 2024–2026 Sesuai EYD</h2>
+        <h2 class="action-title">Normalisator 1,5B Murni Gagal di Slang OOV, Pronomina, dan Bilangan Belasan</h2>
       </div>
 
       <div class="slide-body">
@@ -635,22 +635,22 @@
             <div class="card-head">
               <img class="icon-md" src="assets/icons/alert-triangle.svg" alt="" />
               <div>
-                <div class="card-label">Kesenjangan</div>
-                <div class="card-title">Tiga Hambatan Utama</div>
+                <div class="card-label">Keterbatasan Topik Generik</div>
+                <div class="card-title">Tiga Celah Fine-Tuning Murni</div>
               </div>
             </div>
             <ul class="compact-list" style="margin-top: 16px;">
               <li>
                 <span class="num-tag">01</span>
-                <span><strong>Slang Dinamis:</strong> Singkatan (<code>gbs, udh</code>), slang (<code>yapping, gacor</code>), dan campur kode usang di kamus.</span>
+                <span><strong>Slang OOV Usang:</strong> Istilah baru (<code>kalcer, dosbing, salfok</code>) memicu halusinasi.</span>
               </li>
               <li>
                 <span class="num-tag">02</span>
-                <span><strong>Korpus Lama Bising:</strong> <code>ir-nlp-csui</code> memuat huruf kecil, <em>enggak/banget</em>, dan spam iklan.</span>
+                <span><strong>Jebakan EYD &amp; Peran:</strong> <em>meminjamkan</em>, <em>satu belas</em>, dan objek <code>km</code> bergeser.</span>
               </li>
               <li>
                 <span class="num-tag">03</span>
-                <span><strong>Zero-Shot &amp; Privasi:</strong> LLM 1,5B membiarkan singkatan; API awan berbiaya dan rawan privasi.</span>
+                <span><strong>Evaluasi Terbatas:</strong> Metrik leksikal saja belum mengukur kesetiaan makna.</span>
               </li>
             </ul>
           </div>
@@ -659,22 +659,22 @@
             <div class="card-head">
               <img class="icon-md" src="assets/icons/shield-check.svg" alt="" />
               <div>
-                <div class="card-label">Solusi</div>
-                <div class="card-title">Tiga Pilar Sistem Lokal</div>
+                <div class="card-label">Pembeda Proyek</div>
+                <div class="card-title">Arsitektur Hibrida 3-Lapis</div>
               </div>
             </div>
             <ul class="compact-list" style="margin-top: 16px;">
               <li>
                 <span class="num-tag">A</span>
-                <span><strong>Korpus EYD V:</strong> 500 seed + seleksi CSUI, split 80/10/10 bebas <em>leakage</em>.</span>
+                <span><strong>QLoRA 4-Bit:</strong> <code>qwen2.5-gaul-ft</code> GGUF <code>Q4_K_M + imatrix</code>.</span>
               </li>
               <li>
                 <span class="num-tag">B</span>
-                <span><strong>QLoRA 4-Bit NF4:</strong> Adaptasi <code>Qwen2.5-1.5B</code> lokal di VRAM 4 GB.</span>
+                <span><strong>Dynamic RAG:</strong> 143 entri OOV + input kustom <em>zero-retrain</em>.</span>
               </li>
               <li>
                 <span class="num-tag">C</span>
-                <span><strong>Inferensi Privat:</strong> GGUF <code>Q4_K_M</code> pada Ollama + Gradio 6.x.</span>
+                <span><strong>Guardrail + Publik:</strong> Verifikasi EYD, retry, &amp; Docker HF Spaces.</span>
               </li>
             </ul>
           </div>
@@ -682,14 +682,14 @@
           <div class="card-accent span-full">
             <div class="card-label" style="color: var(--accent-dark); margin-bottom: 6px;">Hipotesis</div>
             <p class="body-text" style="font-size: 20px; color: var(--ink-primary);">
-              QLoRA 4-bit (<em>assistant masking</em>) pada korpus EYD + <code>imatrix</code> menaikkan ChrF++ dan menekan WER/CER dibanding <em>zero-shot</em>.
+              <em>Lexical pre-grounding</em> OOV dan guardrail pasca-generasi meningkatkan akurasi OOD serta semantik tanpa regresi <em>in-domain</em>.
             </p>
           </div>
         </div>
       </div>
 
       <div class="slide-footer">
-        <span>Qwen 2.5 QLoRA, Universitas Telkom</span>
+        <span>Qwen 2.5 Hibrida, Universitas Telkom</span>
         <span class="slide-num">02/12</span>
       </div>
     </section>
@@ -697,41 +697,41 @@
     <!-- ============================================================ -->
     <!-- SLIDE 03 — LAYOUT F: HORIZONTAL FLOW / ARCHITECTURE          -->
     <!-- ============================================================ -->
-    <section class="slide" data-notes="[1:45-2:45] Arsitektur end-to-end kami terdiri dari enam tahap terintegrasi yang dikendalikan satu konfigurasi tunggal configs/model_config.yaml agar system prompt, parameter LoRA, dan inferensi selalu konsisten. Keempat anggota berkontribusi pada empat Pull Request terpisah yang seluruhnya sudah merged ke main.">
+    <section class="slide" data-notes="[1:45-2:45] Arsitektur hibrida kami terdiri dari enam tahap terintegrasi di bawah satu configs/model_config.yaml: mulai dari korpus dan glosarium 143 entri, split zero-leakage beserta 40 sampel OOD, QLoRA 4-bit lokal, GGUF imatrix, lapisan pembeda Dynamic RAG pre-grounding + Guardrail, hingga dual serving Ollama lokal dan paket Docker Hugging Face Spaces.">
       <div class="slide-header">
         <div class="meta-row">
-          <span class="meta-kicker">02 Arsitektur &amp; Kolaborasi</span>
+          <span class="meta-kicker">02 Arsitektur Hibrida</span>
           <span>1:45–2:45</span>
         </div>
-        <h2 class="action-title">Enam Tahap Terintegrasi Menghubungkan Korpus EYD hingga Ollama Lokal</h2>
+        <h2 class="action-title">Enam Tahap Hibrida Menghubungkan Korpus EYD, RAG, Guardrail, dan Dual Serving</h2>
       </div>
 
       <div class="slide-body">
         <div class="arch-wrap">
           <div class="arch-diagram-box">
-            <img class="arch-svg" src="assets/diagrams/architecture_pipeline.svg" alt="Diagram Arsitektur 6 Tahap Sistem Normalisasi Bahasa Gaul" />
+            <img class="arch-svg" src="assets/diagrams/architecture_pipeline.svg" alt="Diagram Arsitektur Hibrida 6 Tahap" />
           </div>
 
           <div class="pr-strip">
             <div class="pr-card">
-              <div class="pr-tag">PR #1 (MERGED)</div>
-              <div class="pr-owner">Ivander Dzaky</div>
-              <div class="pr-desc">Prompt, config, unit test.</div>
+              <div class="pr-tag">PR #1</div>
+              <div class="pr-owner">Ivander</div>
+              <div class="pr-desc">Prompt &amp; test.</div>
             </div>
             <div class="pr-card">
-              <div class="pr-tag">PR #2 (MERGED)</div>
-              <div class="pr-owner">Muhammad Ragil</div>
-              <div class="pr-desc">500 seed, QLoRA v2, GGUF.</div>
+              <div class="pr-tag">PR #2</div>
+              <div class="pr-owner">Ragil</div>
+              <div class="pr-desc">Data &amp; QLoRA.</div>
             </div>
             <div class="pr-card">
-              <div class="pr-tag">PR #3 (MERGED)</div>
-              <div class="pr-owner">Ahmad Rifqy</div>
-              <div class="pr-desc"><code>Modelfile</code> &amp; Gradio 6.x.</div>
+              <div class="pr-tag">PR #3–#4</div>
+              <div class="pr-owner">Rifqy &amp; Silmi</div>
+              <div class="pr-desc">UI &amp; evaluasi.</div>
             </div>
             <div class="pr-card">
-              <div class="pr-tag">PR #4 (MERGED)</div>
-              <div class="pr-owner">Silmi Sila Nia</div>
-              <div class="pr-desc">Evaluasi 52 uji &amp; laporan.</div>
+              <div class="pr-tag">PR #5–#11</div>
+              <div class="pr-owner">Tim</div>
+              <div class="pr-desc">RAG, OOD, Docker.</div>
             </div>
           </div>
         </div>
@@ -746,54 +746,49 @@
     <!-- ============================================================ -->
     <!-- SLIDE 04 — LAYOUT H: FOCUSED COMPACT MATRIX                  -->
     <!-- ============================================================ -->
-    <section class="slide" data-notes="[2:45-3:45] Di sisi data pipeline, kami memperkaya seed awal dari 49 menjadi 500 pasang unik standar EYD V. Bug parser multi-baris --- pada ir-nlp-csui diperbaiki sehingga 4.761 pasang terbaca bersih, lalu filter ketat meloloskan 20 pasang paling baku. Hasilnya 520 baris ChatML terstratifikasi 80/10/10 dengan nol kebocoran data.">
+    <section class="slide" data-notes="[2:45-3:45] Selain 520 pasang ChatML terstratifikasi 80/10/10 (416 latih, 52 validasi, 52 uji), kami membangun benchmark OOD baru berisi 40 sampel yang terverifikasi nol kebocoran data terhadap seluruh split latih, ditambah glosarium RAG terstruktur berisi 143 entri.">
       <div class="slide-header">
         <div class="meta-row">
-          <span class="meta-kicker">03 Kurasi &amp; Pipeline Dataset</span>
+          <span class="meta-kicker">03 Dataset, OOD &amp; Glosarium RAG</span>
           <span>2:45–3:45</span>
         </div>
-        <h2 class="action-title">Ekspansi 500 Seed EYD dan Filter Ketat CSUI Menghapus Noise Tanpa Data Leakage</h2>
+        <h2 class="action-title">520 Data EYD, 40 Sampel OOD Zero-Leakage, dan Glosarium 143 Entri</h2>
       </div>
 
       <div class="slide-body">
         <table class="ed-table">
           <thead>
             <tr>
-              <th>Split ChatML JSONL</th>
-              <th class="num">CSUI Bersih</th>
-              <th class="num">Modern EYD</th>
-              <th class="num">Total</th>
-              <th>Proporsi &amp; Validasi</th>
+              <th>Artefak Data</th>
+              <th class="num">Jumlah</th>
+              <th>Cakupan</th>
+              <th>Jaminan Validasi</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><code>data/processed/train.jsonl</code></td>
-              <td class="num">16</td>
-              <td class="num">400</td>
-              <td class="num"><strong>416</strong></td>
-              <td>80%, 0 overlap, maks. 144 token</td>
+              <td><code>train.jsonl / val.jsonl</code></td>
+              <td class="num"><strong>416 / 52</strong></td>
+              <td>500 seed + 20 CSUI bersih</td>
+              <td>80/10%, 0 duplikat</td>
             </tr>
             <tr>
-              <td><code>data/processed/val.jsonl</code></td>
-              <td class="num">2</td>
-              <td class="num">50</td>
+              <td><code>test.jsonl</code> (In-Domain)</td>
               <td class="num"><strong>52</strong></td>
-              <td>10%, evaluasi tiap 13 langkah</td>
+              <td>Held-out terstratifikasi</td>
+              <td>0 overlap ke train/val</td>
             </tr>
             <tr>
-              <td><code>data/processed/test.jsonl</code></td>
-              <td class="num">2</td>
-              <td class="num">50</td>
-              <td class="num"><strong>52</strong></td>
-              <td>10%, held-out <code>evaluate_models.py</code></td>
+              <td><code>ood_eval.jsonl</code> (OOD)</td>
+              <td class="num"><strong>40</strong></td>
+              <td>4 kategori × 10 sampel</td>
+              <td>Slang 2025: 0 di train</td>
             </tr>
             <tr class="row-winner">
-              <td>Total Dataset Final (v2)</td>
-              <td class="num">20 (3,8%)</td>
-              <td class="num">500 (96,2%)</td>
-              <td class="num">520</td>
-              <td>Rata-rata 58,4 kar., <code>pytest</code> 5/5</td>
+              <td><code>eyd_slang_glossary.json</code></td>
+              <td class="num">143</td>
+              <td>OOV, kampus, EYD V</td>
+              <td>+ istilah kustom live</td>
             </tr>
           </tbody>
         </table>
@@ -802,35 +797,35 @@
           <div class="card-soft" style="padding: 22px 24px;">
             <div class="card-head" style="margin-bottom: 8px;">
               <img class="icon-sm" src="assets/icons/database.svg" alt="" />
-              <div class="card-label">500 Seed Modern</div>
+              <div class="card-label">4 Kategori OOD</div>
             </div>
             <p class="body-text" style="font-size: 18px;">
-              Singkatan (<code>yg, gbs</code>), slang 2024–2026 (<code>yapping, fomo</code>), ID–EN, dan <code>diam2</code>.
+              <code>slang_oov_2025</code>, <code>kampus_akademik</code>, <code>jebakan_guardrail</code>, <code>chat_real_codemix</code>.
             </p>
           </div>
           <div class="card-soft" style="padding: 22px 24px;">
             <div class="card-head" style="margin-bottom: 8px;">
               <img class="icon-sm" src="assets/icons/filter.svg" alt="" />
-              <div class="card-label">Parser &amp; Filter CSUI</div>
+              <div class="card-label">Filter CSUI Ketat</div>
             </div>
             <p class="body-text" style="font-size: 18px;">
-              Parser <code>---</code> diperbaiki (4.761 pasang); spam dan <em>enggak/banget</em> ditolak.
+              Parser <code>---</code> diperbaiki (4.761 pasang); spam &amp; <em>enggak/banget</em> ditolak.
             </p>
           </div>
           <div class="card-soft" style="padding: 22px 24px;">
             <div class="card-head" style="margin-bottom: 8px;">
               <img class="icon-sm" src="assets/icons/check-circle.svg" alt="" />
-              <div class="card-label">Audit Otomatis</div>
+              <div class="card-label">Uji Otomatis</div>
             </div>
             <p class="body-text" style="font-size: 18px;">
-              0 duplikat, 0% <em>truncation</em> (<code>max_len=256</code>), plus flag <code>--augmentation</code>.
+              Skrip <code>pytest</code> memvalidasi 0 kebocoran OOD dan skema glosarium (17/17 PASS).
             </p>
           </div>
         </div>
       </div>
 
       <div class="slide-footer">
-        <span>Sumber: data/scripts/prepare_dataset.py</span>
+        <span>data/scripts/prepare_dataset.py · data/benchmarks/ood_eval.jsonl</span>
         <span class="slide-num">04/12</span>
       </div>
     </section>
@@ -838,77 +833,77 @@
     <!-- ============================================================ -->
     <!-- SLIDE 05 — LAYOUT D: TWO-COLUMN COMPARISON (v1 vs v2)        -->
     <!-- ============================================================ -->
-    <section class="slide" data-notes="[3:45-4:45] Kami menjalankan dua iterasi eksperimen penuh. Pada v1, proporsi CSUI 50% menurunkan kepatuhan EYD sehingga masih muncul kata 'enggak' dan huruf kecil. Pada v2, kami menyaring CSUI secara ketat menjadi 20 pasang paling baku, melatih 4 epoch, memilih checkpoint-208 berdasarkan bukti test.jsonl, dan mengkalibrasi GGUF Q4_K_M memakai llama-imatrix.">
+    <section class="slide" data-notes="[3:45-4:45] Uji percontohan langsung di Ollama membuktikan temuan penting: menyisipkan aturan RAG di system prompt pada adapter 1,5B memicu prompt-distribution shift. Solusi kami adalah lexical pre-grounding selektif (oov_only) di giliran user sehingga system prompt pelatihan tetap utuh, dipadukan guardrail EYD V dan retry anti-regresi.">
       <div class="slide-header">
         <div class="meta-row">
-          <span class="meta-kicker">04 · Evolusi Desain Eksperimen</span>
+          <span class="meta-kicker">04 · Desain Hibrida &amp; Temuan Pilot</span>
           <span>3:45–4:45</span>
         </div>
-        <h2 class="action-title">Iterasi v2 Memperbaiki Degradasi Gaya EYD dan Menjaga Bobot LoRA Lewat Imatrix</h2>
+        <h2 class="action-title">Lexical Pre-Grounding Menghindari Pergeseran Prompt pada Adapter 1,5B</h2>
       </div>
 
       <div class="slide-body">
         <div class="compare-grid">
           <div class="compare-col compare-before">
             <div>
-              <span class="compare-badge badge-muted">Eksperimen v1 · Baseline</span>
-              <div class="card-title" style="font-size: 27px;">Rasio 1:1 CSUI Menyeret Gaya Cakapan</div>
+              <span class="compare-badge badge-muted">Pendekatan Biasa · System-Prompt RAG</span>
+              <div class="card-title" style="font-size: 26px;">Menggeser Distribusi Prompt Latih</div>
               <div class="compare-rows">
                 <div class="compare-item">
-                  <div class="compare-key">Dataset</div>
-                  <div class="compare-val">407 CSUI + 407 modern (rasio 50% : 50%)</div>
+                  <div class="compare-key">Prompt</div>
+                  <div class="compare-val">Baris glosarium panjang disisipkan ke <code>system</code></div>
                 </div>
                 <div class="compare-item">
-                  <div class="compare-key">Training</div>
-                  <div class="compare-val"><code>lr=2e-4</code>, 3 epoch (246 step), <code>wd=0.01</code></div>
+                  <div class="compare-key">Efek 1,5B</div>
+                  <div class="compare-val">Adapter QLoRA kehilangan fokus pada format latih</div>
                 </div>
                 <div class="compare-item">
-                  <div class="compare-key">Checkpoint</div>
-                  <div class="compare-val">Min <code>eval_loss</code> (step 160)</div>
+                  <div class="compare-key">Kasus Uji</div>
+                  <div class="compare-val"><code>sempro</code> hilang; <code>km</code> bergeser ke <em>kemarin</em></div>
                 </div>
                 <div class="compare-item">
-                  <div class="compare-key">Kuantisasi</div>
-                  <div class="compare-val"><code>Q4_K_M</code> standar tanpa kalibrasi</div>
+                  <div class="compare-key">Proteksi</div>
+                  <div class="compare-val">Tanpa verifikasi pasca-generasi</div>
                 </div>
               </div>
             </div>
             <div style="font-size: 18px; color: var(--ink-secondary); padding-top: 12px; border-top: 1px solid var(--border-strong);">
-              <strong>Kendala:</strong> Muncul kata cakapan <em>"enggak"</em> dan huruf kecil.
+              Cocok untuk <strong>Base zero-shot</strong>, kurang stabil pada adapter kompak.
             </div>
           </div>
 
           <div class="compare-col compare-after">
             <div>
-              <span class="compare-badge badge-accent">Eksperimen v2 · Final</span>
-              <div class="card-title" style="font-size: 27px;">Korpus EYD Ketat + Kalibrasi Imatrix</div>
+              <span class="compare-badge badge-accent">Arsitektur Kami · Pre-Grounding + Guardrail</span>
+              <div class="card-title" style="font-size: 26px;">Prompt Utuh + Audit Anti-Regresi</div>
               <div class="compare-rows">
                 <div class="compare-item">
-                  <div class="compare-key">Dataset</div>
-                  <div class="compare-val"><strong>20 CSUI ketat + 500 modern</strong> (96,2% EYD V)</div>
+                  <div class="compare-key">Prompt</div>
+                  <div class="compare-val"><strong><code>system</code> identik</strong> dengan fase pelatihan QLoRA</div>
                 </div>
                 <div class="compare-item">
-                  <div class="compare-key">Training</div>
-                  <div class="compare-val"><code>lr=1.2e-4</code> kosinus, <strong>4 epoch (208 step)</strong>, <code>wd=0.02</code></div>
+                  <div class="compare-key">Pre-Ground</div>
+                  <div class="compare-val">Hanya token <strong>OOV/EYD</strong> dipadankan di giliran <code>user</code></div>
                 </div>
                 <div class="compare-item">
-                  <div class="compare-key">Checkpoint</div>
-                  <div class="compare-val"><strong><code>checkpoint-208</code></strong> (teruji unggul atas step 104)</div>
+                  <div class="compare-key">Guardrail</div>
+                  <div class="compare-val">Cek <strong>EYD V, <code>sebelas</code>, pronomina, pinjam, halusinasi</strong></div>
                 </div>
                 <div class="compare-item">
-                  <div class="compare-key">Kuantisasi</div>
-                  <div class="compare-val"><strong><code>Q4_K_M</code> + <code>llama-imatrix</code></strong> (24 chunk <code>train.jsonl</code>)</div>
+                  <div class="compare-key">Retry</div>
+                  <div class="compare-val">1x <em>guided retry</em>; diterima hanya bila isu berkurang</div>
                 </div>
               </div>
             </div>
             <div style="font-size: 18px; color: var(--accent-dark); font-weight: 600; padding-top: 12px; border-top: 1px solid var(--border-subtle);">
-              Hasil: Kapitalisasi, tanda baca EYD, dan slang jauh lebih konsisten.
+              Hasil: Kosakata baru tertangani instan tanpa <em>re-training</em>.
             </div>
           </div>
         </div>
       </div>
 
       <div class="slide-footer">
-        <span>Sumber: laporan/Metodologi.tex · Tabel v1 vs v2</span>
+        <span>Modul: src/slang_rag.py · src/guardrail.py · src/pipeline.py</span>
         <span class="slide-num">05 / 12</span>
       </div>
     </section>
@@ -960,60 +955,60 @@
     <!-- ============================================================ -->
     <!-- SLIDE 07 — LAYOUT C: BIG STAT / KPI HERO                     -->
     <!-- ============================================================ -->
-    <section class="slide" data-notes="[5:55-7:00] Berikut hasil evaluasi resmi skrip tests/evaluate_models.py pada 52 sampel held-out test.jsonl langsung melalui API Ollama lokal. ChrF++ melonjak dari 37,03 menjadi 60,05 (+62,2%). WER turun 52,0% dan CER turun 51,6%. Legenda di bawah merangkum definisi tiap metrik dan hasil uji konsistensi temp=0.1.">
+    <section class="slide" data-notes="[5:55-7:00] Pada benchmark In-Domain 52 sampel test.jsonl (opsi temperature 0,1), arsitektur hibrida mencapai ChrF++ 61,49 (+22,09 di atas Base 39,40 dan +3,47 di atas QLoRA murni 58,02), WER 0,5166, Semantic Similarity MiniLM-L12-v2 sebesar 0,8471, dan Guardrail Pass Rate 98,1%. Artinya lapisan hibrida tidak menyebabkan regresi in-domain.">
       <div class="slide-header">
         <div class="meta-row">
-          <span class="meta-kicker">06 · Evaluasi Kuantitatif Resmi Ollama</span>
+          <span class="meta-kicker">06 · Evaluasi In-Domain &amp; Semantik</span>
           <span>5:55–7:00</span>
         </div>
-        <h2 class="action-title">Model Fine-Tuned Melonjakkan ChrF++ 62,2% dan Memangkas Error Lebih dari Separuh</h2>
+        <h2 class="action-title">Arsitektur Hibrida Meningkatkan ChrF++ dan Kesetiaan Semantik Tanpa Regresi In-Domain</h2>
       </div>
 
       <div class="slide-body">
         <div class="kpi-grid">
           <div class="kpi-card kpi-card-primary">
             <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span class="kpi-metric-name" style="color: var(--accent-dark);">ChrF++ (↑ Lebih Baik)</span>
+              <span class="kpi-metric-name" style="color: var(--accent-dark);">ChrF++ In-Domain (↑)</span>
               <img class="icon-sm" src="assets/icons/trending-up.svg" alt="" />
             </div>
-            <div class="kpi-big-num">60,05</div>
-            <div class="kpi-delta">+23,02 poin (+62,2%)</div>
-            <div class="kpi-base">Base <code>qwen2.5:1.5b</code>: <strong>37,03</strong></div>
+            <div class="kpi-big-num">61,49</div>
+            <div class="kpi-delta">+22,09 vs Base (+3,47 vs QLoRA)</div>
+            <div class="kpi-base">Base: <strong>39,40</strong> · QLoRA: <strong>58,02</strong></div>
           </div>
 
           <div class="kpi-card">
-            <div class="kpi-metric-name">Word Error Rate · WER (↓)</div>
-            <div class="kpi-big-num">0,5011</div>
-            <div class="kpi-delta">-52,0% error kata</div>
-            <div class="kpi-base">Base <code>qwen2.5:1.5b</code>: <strong>1,0443</strong></div>
+            <div class="kpi-metric-name">Semantic Similarity (↑)</div>
+            <div class="kpi-big-num">0,8471</div>
+            <div class="kpi-delta">+0,1148 vs Base</div>
+            <div class="kpi-base">Base: <strong>0,7323</strong> · QLoRA: <strong>0,8396</strong></div>
           </div>
 
           <div class="kpi-card">
-            <div class="kpi-metric-name">Character Error Rate · CER (↓)</div>
-            <div class="kpi-big-num">0,3743</div>
-            <div class="kpi-delta">-51,6% error karakter</div>
-            <div class="kpi-base">Base <code>qwen2.5:1.5b</code>: <strong>0,7737</strong></div>
+            <div class="kpi-metric-name">Guardrail Pass · WER (↓)</div>
+            <div class="kpi-big-num">98,1%</div>
+            <div class="kpi-delta">WER 0,5166 (-42,3% vs Base)</div>
+            <div class="kpi-base">Base Pass: <strong>75,0%</strong> · WER <strong>0,8958</strong></div>
           </div>
         </div>
 
         <div class="legend-box">
           <div>
             <div class="legend-item-title">ChrF++ (word_order=2)</div>
-            <div class="legend-item-desc">F-score <em>n-gram</em> karakter &amp; bigram kata; peka terhadap imbuhan bahasa Indonesia.</div>
+            <div class="legend-item-desc">Kesamaan <em>n-gram</em> karakter &amp; bigram kata; peka pada imbuhan bahasa Indonesia.</div>
           </div>
           <div>
-            <div class="legend-item-title">WER &amp; CER (Levenshtein)</div>
-            <div class="legend-item-desc">Rasio kesalahan kata dan karakter terhadap referensi EYD (ejaan, kapital, titik).</div>
+            <div class="legend-item-title">Semantic Similarity</div>
+            <div class="legend-item-desc">Cosine similarity vektor <code>paraphrase-multilingual-MiniLM-L12-v2</code> terhadap referensi EYD.</div>
           </div>
           <div>
-            <div class="legend-item-title">Protokol &amp; Konsistensi</div>
-            <div class="legend-item-desc">52 sampel <code>test.jsonl</code> di Ollama. Opsi <code>temp=0.1</code>: ChrF++ <strong>60,62</strong> vs Base 39,44.</div>
+            <div class="legend-item-title">Latensi &amp; Konsistensi</div>
+            <div class="legend-item-desc">52 sampel <code>test.jsonl</code>, <code>temp=0.1</code>: rata-rata <strong>0,29 dtk</strong> (+0,01 dtk vs QLoRA).</div>
           </div>
         </div>
       </div>
 
       <div class="slide-footer">
-        <span>Sumber: docs/evaluation_report.md · Ollama v0.40.22 (RTX 2050)</span>
+        <span>Sumber: docs/benchmarks/hybrid_ablation_results.json (Ollama RTX 2050)</span>
         <span class="slide-num">07 / 12</span>
       </div>
     </section>
@@ -1021,43 +1016,43 @@
     <!-- ============================================================ -->
     <!-- SLIDE 08 — LAYOUT E: DUAL CHARTS + EDITORIAL ANNOTATIONS     -->
     <!-- ============================================================ -->
-    <section class="slide" data-notes="[7:00-8:05] Grafik kiri memetakan progresi ChrF++ pada tujuh konfigurasi uji. Terlihat lonjakan dari base 36-37 ke step 104 sebesar 56,40, lalu step 208 NF4 sebesar 58,80. Setelah kalibrasi llama-imatrix berbahasa Indonesia, berkas GGUF Q4_K_M 940,4 MB justru mencapai 59,05 hingga 60,05 di Ollama—melampaui bobot PyTorch NF4.">
+    <section class="slide" data-notes="[7:00-8:05] Di inilah bukti terkuat pembeda proyek kami. Pada 40 sampel OOD bebas kebocoran data, QLoRA murni hanya mencatat ChrF++ 55,44 dan Semantic Similarity 0,7814. Arsitektur Hibrida melonjak ke ChrF++ 72,73 (+17,29 vs QLoRA; +41,28 vs Base), Semantic 0,9098, dan Guardrail Pass 95,0%. Di kanan, lonjakan terbesar terjadi pada kategori kampus (+31,45 ChrF++) dan slang OOV 2025 (+17,30).">
       <div class="slide-header">
         <div class="meta-row">
-          <span class="meta-kicker">07 · Ablasi Checkpoint &amp; Dampak Kuantisasi Imatrix</span>
+          <span class="meta-kicker">07 · Ablasi 4-Konfigurasi (In-Domain vs OOD)</span>
           <span>7:00–8:05</span>
         </div>
-        <h2 class="action-title">Kalibrasi Imatrix Menjaga Presisi GGUF 940 MB Tetap Melampaui Bobot PyTorch NF4</h2>
+        <h2 class="action-title">Arsitektur Hibrida Melonjak +17,29 ChrF++ pada Slang OOV dan Jebakan EYD</h2>
       </div>
 
       <div class="slide-body">
         <div class="dual-charts">
           <div class="chart-frame">
-            <img class="chart-img" style="max-height: 560px;" src="assets/charts/ablation_progression_editorial.png" alt="Progresi ChrF++ 7 Konfigurasi Model" />
+            <img class="chart-img" style="max-height: 550px;" src="assets/charts/hybrid_ablation_ood_editorial.png" alt="Ablasi 4-Konfigurasi In-Domain vs OOD" />
           </div>
           <div class="chart-frame">
-            <img class="chart-img" style="max-height: 560px;" src="assets/charts/benchmark_ollama_editorial.png" alt="Penurunan WER dan CER Base vs Fine-Tuned" />
+            <img class="chart-img" style="max-height: 550px;" src="assets/charts/ood_category_editorial.png" alt="Lonjakan Per Kategori OOD" />
           </div>
         </div>
 
         <div class="callout-bar">
-          <div class="card-soft" style="padding: 18px 22px;">
-            <div class="card-label" style="margin-bottom: 4px;">Dampak Pemilihan Epoch</div>
-            <div style="font-size: 17.5px; color: var(--ink-primary);">Step 208 (<code>58,80</code>) unggul <strong>+2,40 ChrF++</strong> dibanding Step 104 (<code>56,40</code>).</div>
-          </div>
           <div class="card-accent" style="padding: 18px 22px;">
-            <div class="card-label" style="color: var(--accent-dark); margin-bottom: 4px;">Efek Kalibrasi Imatrix</div>
-            <div style="font-size: 17.5px; color: var(--ink-primary);">GGUF <code>Q4_K_M</code> <strong>940,4 MB</strong> (338 tensor) menembus <strong>60,05</strong> di Ollama tanpa degradasi.</div>
+            <div class="card-label" style="color: var(--accent-dark); margin-bottom: 4px;">Skor OOD Total (n=40)</div>
+            <div style="font-size: 17px; color: var(--ink-primary);">ChrF++ <strong>72,73</strong> (vs 55,44 QLoRA) · Sem <strong>0,9098</strong> · WER <strong>0,4040</strong>.</div>
           </div>
           <div class="card-soft" style="padding: 18px 22px;">
-            <div class="card-label" style="margin-bottom: 4px;">Konsistensi Decoding</div>
-            <div style="font-size: 17.5px; color: var(--ink-primary);">Pengujian ulang dengan <code>temp=0.1, top_p=0.9</code> mencapai puncak <strong>60,62</strong> ChrF++.</div>
+            <div class="card-label" style="margin-bottom: 4px;">Guardrail Pass OOD</div>
+            <div style="font-size: 17px; color: var(--ink-primary);">Naik <strong>82,5% → 95,0%</strong>; kategori jebakan <strong>50% → 90%</strong>.</div>
+          </div>
+          <div class="card-soft" style="padding: 18px 22px;">
+            <div class="card-label" style="margin-bottom: 4px;">Overhead Latensi</div>
+            <div style="font-size: 17px; color: var(--ink-primary);">Hanya <strong>+0,04 dtk/kalimat</strong> (0,29 dtk → 0,33 dtk).</div>
           </div>
         </div>
       </div>
 
       <div class="slide-footer">
-        <span>Sumber: laporan/Hasil-Pembahasan.tex · Tabel 4.2 (52 Sampel Held-Out test.jsonl)</span>
+        <span>Sumber: tests/evaluate_hybrid.py · hybrid_ablation_results.json</span>
         <span class="slide-num">08 / 12</span>
       </div>
     </section>
@@ -1065,56 +1060,56 @@
     <!-- ============================================================ -->
     <!-- SLIDE 09 — LAYOUT H: QUALITATIVE COMPARISON MATRIX           -->
     <!-- ============================================================ -->
-    <section class="slide" data-notes="[8:05-9:10] Secara kualitatif, perbandingan langsung di Ollama memperlihatkan perbedaan nyata di seluruh kategori. Pada singkatan klasik 'gpp, nnti...', model dasar membiarkan singkatan utuh sementara model fine-tuned mengubahnya rapi dengan kapital dan titik. Pada slang Gen-Z 'yapping' dan 'loker remote yg legit', model kami memadankan istilah ke EYD yang natural.">
+    <section class="slide" data-notes="[8:05-9:10] Contoh nyata ini memperlihatkan perbedaan dramatis antara QLoRA murni dan Arsitektur Hibrida. Pada ood-03 kata salfok malah dibalik menjadi sepenuhnya fokus oleh QLoRA murni, lalu dikoreksi RAG (+0,7140 Sem). Pada ood-18 UKM robotika berhalusinasi menjadi ujian matematika. Pada ood-26 dan ood-27, Guardrail memperbaiki ejaan EYD, bilangan sebelas, dan halusinasi menelepon lewat guided retry.">
       <div class="slide-header">
         <div class="meta-row">
-          <span class="meta-kicker">08 Evaluasi Kualitatif</span>
+          <span class="meta-kicker">08 · Bukti Kualitatif &amp; Perbaikan Guardrail</span>
           <span>8:05–9:10</span>
         </div>
-        <h2 class="action-title">Uji Kualitatif Membuktikan Konsistensi EYD Lintas Ragam Bahasa Digital</h2>
+        <h2 class="action-title">Pre-Grounding RAG dan Guardrail Memperbaiki Halusinasi OOV serta Jebakan EYD</h2>
       </div>
 
       <div class="slide-body">
         <table class="ed-table">
           <thead>
             <tr>
-              <th style="width: 16%;">Kategori</th>
+              <th style="width: 11%;">ID</th>
               <th style="width: 24%;">Input Informal</th>
-              <th style="width: 26%;">Base (<code>qwen2.5:1.5b</code>)</th>
-              <th class="col-winner-head" style="width: 34%;">Fine-Tuned (<code>qwen2.5-gaul-ft</code>)</th>
+              <th style="width: 28%;">QLoRA Murni</th>
+              <th class="col-winner-head" style="width: 37%;">Hybrid (RAG + Guardrail)</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Singkatan</strong></td>
-              <td><em>gpp, nnti aja kita bahas dgn tim</em></td>
-              <td>gpp, nnti kita bahas dgn tim</td>
-              <td class="col-winner">Tidak apa-apa, nanti saja kita berbincang dengan tim.</td>
+              <td><code>ood-03</code></td>
+              <td><em>gw salfok sm desain slide presentasi km</em></td>
+              <td>Saya <em>sepenuhnya fokus</em>... (terbalik)</td>
+              <td class="col-winner">Saya <strong>salah fokus</strong> dengan desain poster presentasi <strong>Anda</strong>.</td>
             </tr>
             <tr>
-              <td><strong>Slang Gen-Z</strong></td>
-              <td><em>dia yapping mulu dari tadi</em></td>
-              <td>dia yapping luaran dari tadi</td>
-              <td class="col-winner">Dia terus-terusan berbicara sejak tadi.</td>
+              <td><code>ood-18</code></td>
+              <td><em>klo ikut ukm robotika, beban sks msh aman ga?</em></td>
+              <td>...<em>ujian matematika kelas menengah</em> (UKM)...</td>
+              <td class="col-winner">...<strong>unit kegiatan mahasiswa</strong> robotika, ... <strong>satuan kredit semester</strong>...?</td>
             </tr>
             <tr>
-              <td><strong>Code-Switching</strong></td>
-              <td><em>info loker remote yg legit dong buat fresh graduate</em></td>
-              <td>info lowongan kerja yang legal untuk fresh graduate</td>
-              <td class="col-winner">Tolong beri tahu saya informasi lowongan kerja jarak jauh yang sah untuk lulusan baru.</td>
+              <td><code>ood-26</code></td>
+              <td><em>sekedar info, jadwal praktek lab pindah jam 11</em></td>
+              <td><em>Sekedar</em>... <em>praktek</em>... <em>satu belas</em>.</td>
+              <td class="col-winner"><strong>Sekadar</strong> info..., jadwal <strong>praktik</strong>... pukul <strong>sebelas</strong>.</td>
             </tr>
             <tr>
-              <td><strong>Held-Out</strong></td>
-              <td><em>km mau mkn apa hari ini?</em></td>
-              <td>km mau bikin apa hari ini?</td>
-              <td class="col-winner">Kamu ingin makan apakah hari ini?</td>
+              <td><code>ood-27</code></td>
+              <td><em>dia nge-ghosting gw padahal janji diskusi</em></td>
+              <td>Dia berhenti <em>menelepon</em> saya...</td>
+              <td class="col-winner">Dia <strong>tidak menghubungi saya lagi</strong>... (<em>guided retry</em> diterima)</td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="slide-footer">
-        <span>Uji Ollama API (configs/model_config.yaml)</span>
+        <span>Sumber: docs/benchmarks/hybrid_ablation_results.json · OOD Highlights</span>
         <span class="slide-num">09/12</span>
       </div>
     </section>
@@ -1122,44 +1117,44 @@
     <!-- ============================================================ -->
     <!-- SLIDE 10 — LAYOUT G: FRAMED UI SCREENSHOTS + MICRO-PROOFS    -->
     <!-- ============================================================ -->
-    <section class="slide" data-notes="[9:10-10:15] Pada tahap deployment, impor GGUF mentah ke Ollama tanpa TEMPLATE sempat membuat model memakai prompt polos. Setelah menambahkan templat ChatML Qwen 2.5 beserta stop token pada deployment/Modelfile, antarmuka perbandingan Gradio 6.x berjalan tanpa galat konsol dengan latensi interaktif 0,29 sampai 0,49 detik serta pytest 5/5 lolos.">
+    <section class="slide" data-notes="[9:10-10:15] Antarmuka Gradio 6.x diperluas menjadi 4 tab: Normalisasi Hibrida dengan visual diff dan 3 pilihan register, Dynamic RAG Glosarium untuk menambah slang baru live tanpa re-training, Batch Preprocessor CSV/TXT, serta Ringkasan Benchmark. Selain Ollama lokal, paket Docker Hugging Face Spaces siap dipublikasikan dengan satu perintah.">
       <div class="slide-header">
         <div class="meta-row">
-          <span class="meta-kicker">09 · Deployment Lokal &amp; Verifikasi End-to-End</span>
+          <span class="meta-kicker">09 · UI Gradio 6.x &amp; Deployment Publik</span>
           <span>9:10–10:15</span>
         </div>
-        <h2 class="action-title">Templat ChatML Qwen 2.5 pada Ollama dan Gradio 6.x Menghadirkan Inferensi Sub-Detik</h2>
+        <h2 class="action-title">Antarmuka Gradio 4-Tab dan Paket Docker Siap Diakses Secara Lokal &amp; Publik</h2>
       </div>
 
       <div class="slide-body">
         <div class="ui-grid">
           <div class="shot-card">
             <div class="shot-img-wrap">
-              <img class="shot-img" src="assets/images/gradio_demo.png" alt="Tangkapan Layar Antarmuka Perbandingan Side-by-Side Gradio 6.x" />
+              <img class="shot-img" src="assets/images/gradio_demo.png" alt="Tangkapan Layar Gradio 6.x 4-Tab Hibrida" />
             </div>
-            <div class="shot-caption">Antarmuka <code>deployment/app.py</code> (Gradio 6.x, <code>127.0.0.1:7860</code>) — 0 console error, perbandingan side-by-side langsung.</div>
+            <div class="shot-caption">Gradio 6.x 4-tab — visual <em>diff</em>, audit <strong>PASS 100/100</strong>, live RAG, 3 register, batch CSV (0 galat konsol).</div>
           </div>
 
           <div class="stack-col" style="gap: 18px;">
             <div class="shot-card" style="flex: 1;">
               <div class="shot-img-wrap">
-                <img class="shot-img-sm" src="assets/images/ollama_eval_terminal.png" alt="Bukti Verifikasi Terminal Ollama, evaluate_models.py, dan pytest" />
+                <img class="shot-img-sm" src="assets/images/ollama_eval_terminal.png" alt="Bukti Verifikasi Terminal Ollama" />
               </div>
-              <div class="shot-caption">Verifikasi terminal: <code>ollama list</code>, <code>evaluate_models.py</code>, &amp; <code>pytest</code> 5/5 PASS.</div>
+              <div class="shot-caption">Verifikasi runtime Ollama &amp; suite <code>pytest</code> <strong>17/17 PASS</strong>.</div>
             </div>
 
             <div class="micro-proofs">
               <div class="proof-box">
-                <div class="proof-val">0,29–0,49 s</div>
-                <div class="proof-lbl">Latensi respons interaktif lokal RTX 2050</div>
+                <div class="proof-val">4 Tab UI</div>
+                <div class="proof-lbl">Diff, Live RAG, Batch CSV, Benchmark</div>
               </div>
               <div class="proof-box">
-                <div class="proof-val">940,4 MB</div>
-                <div class="proof-lbl">Ukuran berkas GGUF <code>Q4_K_M</code> terimpor</div>
+                <div class="proof-val">Docker</div>
+                <div class="proof-lbl">HF Spaces · <code>hf_space/</code></div>
               </div>
               <div class="proof-box">
-                <div class="proof-val">ChatML Fix</div>
-                <div class="proof-lbl"><code>TEMPLATE</code> + stop token <code>&lt;|im_end|&gt;</code></div>
+                <div class="proof-val">--share</div>
+                <div class="proof-lbl">Tautan publik Gradio + GGUF Drive</div>
               </div>
             </div>
           </div>
@@ -1167,21 +1162,21 @@
       </div>
 
       <div class="slide-footer">
-        <span>Artefak: deployment/Modelfile, deployment/app.py, deployment/TROUBLESHOOTING.md</span>
-        <span class="slide-num">10 / 12</span>
+        <span>Artefak: deployment/app.py · deployment/hf_space/ · deployment/TROUBLESHOOTING.md</span>
+        <span class="slide-num">10/12</span>
       </div>
     </section>
 
     <!-- ============================================================ -->
     <!-- SLIDE 11 — LAYOUT B: ASYMMETRIC SPLIT (CENTERED, NO VOID)    -->
     <!-- ============================================================ -->
-    <section class="slide" data-notes="[10:15-11:10] Analisis kesalahan manual menemukan tiga batasan wajar pada model 1,5B dengan 416 data latih: pergeseran pronomina pada singkatan padat, over-paraphrasing saat menumpuk tiga slang asing, dan ejaan bilangan belasan 'satu belas'. Di kanan adalah tiga langkah konkret untuk iterasi berikutnya.">
+    <section class="slide" data-notes="[10:15-11:10] Secara jujur sesuai docs/evaluation_notes.md, kami mencatat tiga keterbatasan metodologis tersisa: pemilihan checkpoint epoch 4 vs val_loss terendah di step 104, ukuran korpus 520 pasang yang masih kecil, dan belum adanya evaluasi manusia buta. Sebagian besar risiko OOD dan jebakan EYD sudah ditutup arsitektur hibrida, namun iterasi v3 siap ditingkatkan ke Qwen2.5-3B.">
       <div class="slide-header">
         <div class="meta-row">
-          <span class="meta-kicker">10 Analisis Kesalahan &amp; Iterasi</span>
+          <span class="meta-kicker">10 · Audit Metodologis &amp; Peta Jalan</span>
           <span>10:15–11:10</span>
         </div>
-        <h2 class="action-title">Analisis Kesalahan Mengungkap Tiga Batasan Model 1,5B dan Peta Jalan Iterasi</h2>
+        <h2 class="action-title">Audit Metodologis Mengungkap Keterbatasan Tersisa dan Peta Jalan Iterasi v3</h2>
       </div>
 
       <div class="slide-body">
@@ -1190,22 +1185,22 @@
             <div class="card-head">
               <img class="icon-md" src="assets/icons/search.svg" alt="" />
               <div>
-                <div class="card-label">Keterbatasan</div>
-                <div class="card-title">Tiga Pola Error Manual</div>
+                <div class="card-label">Keterbatasan Jujur</div>
+                <div class="card-title">Catatan Evaluasi Tersisa</div>
               </div>
             </div>
             <ul class="compact-list" style="margin-top: 18px;">
               <li>
                 <span class="num-tag">01</span>
-                <span><strong>Pronomina:</strong> Pada <em>sy udh ngisi ... km</em>, objek <code>km</code> sempat bergeser ke <em>saya</em>.</span>
+                <span><strong>Seleksi Checkpoint:</strong> Epoch 4 dipilih lewat uji <code>test</code>, sedangkan <code>val_loss</code> terendah di step 104.</span>
               </li>
               <li>
                 <span class="num-tag">02</span>
-                <span><strong>Multi-Slang (≥3):</strong> Tumpukan <em>red flag + jujurly + fomo</em> memicu <em>over-paraphrasing</em>.</span>
+                <span><strong>Domain Data:</strong> 50/52 uji <em>in-domain</em> dari seed kurasi; kini dilengkapi 40 sampel OOD.</span>
               </li>
               <li>
                 <span class="num-tag">03</span>
-                <span><strong>Bilangan Belasan:</strong> <em>jam 11 siang</em> sempat ditulis <em>pukul satu belas siang</em>.</span>
+                <span><strong>Sisa Kasus Sulit:</strong> Pada <code>ood-22</code>, arah <em>pinjam</em> masih membutuhkan data latih tambahan.</span>
               </li>
             </ul>
           </div>
@@ -1222,27 +1217,27 @@
               <ul class="compact-list" style="margin-top: 18px;">
                 <li>
                   <span class="num-tag">R1</span>
-                  <span><strong>Korpus 1.500–3.000 Pasang:</strong> Tambah variasi pronomina, singkatan langka, dan bilangan jam.</span>
+                  <span><strong>Korpus Chat Nyata:</strong> Perluas ke 1.500–3.000 pasang chat teranonimisasi.</span>
                 </li>
                 <li>
                   <span class="num-tag">R2</span>
-                  <span><strong>Skalasi Qwen2.5-3B:</strong> Uji pada GPU 8–16 GB VRAM untuk menekan <em>over-paraphrasing</em>.</span>
+                  <span><strong>Skalasi Qwen2.5-3B:</strong> Kurangi <em>over-paraphrasing</em> pada kalimat majemuk.</span>
                 </li>
                 <li>
                   <span class="num-tag">R3</span>
-                  <span><strong>Evaluasi Manusia Buta:</strong> Penilaian Likert pakar bahasa atas akurasi semantik EYD V.</span>
+                  <span><strong>Uji Manusia Buta:</strong> Skor Likert pakar bahasa melengkapi metrik MiniLM.</span>
                 </li>
               </ul>
             </div>
             <div style="font-family: var(--font-mono); font-size: 14.5px; color: var(--ink-muted); margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border-subtle);">
-              Notebook Colab T4 siap untuk eksperimen 3B.
+              Notebook Colab T4 &amp; skrip HF Spaces siap direplikasi.
             </div>
           </div>
         </div>
       </div>
 
       <div class="slide-footer">
-        <span>Sumber: docs/evaluation_report.md</span>
+        <span>Sumber: docs/evaluation_notes.md · docs/evaluation_report.md</span>
         <span class="slide-num">11/12</span>
       </div>
     </section>
@@ -1250,7 +1245,7 @@
     <!-- ============================================================ -->
     <!-- SLIDE 12 — LAYOUT I: EDITORIAL CLOSING + INSTITUTIONAL LOGO  -->
     <!-- ============================================================ -->
-    <section class="slide slide-closing" data-notes="[11:10-12:00] Sebagai kesimpulan, seluruh tahapan proyek dari data pipeline, QLoRA lokal, GGUF imatrix, deployment Ollama/Gradio, hingga laporan LaTeX 29 halaman telah terverifikasi penuh. Model qwen2.5-gaul-ft meningkatkan ChrF++ ke 60,05 dan memangkas WER/CER di atas 51% dengan ukuran 940,4 MB. Terima kasih, kami siap menerima pertanyaan.">
+    <section class="slide slide-closing" data-notes="[11:10-12:00] Sebagai kesimpulan, sistem hibrida QLoRA + Dynamic RAG + Guardrail berhasil membedakan proyek kami dari normalisator generik: ChrF++ OOD mencapai 72,73 (+17,29 di atas QLoRA murni), In-Domain 61,49, Guardrail Pass 95 hingga 98,1%, dan 17/17 unit test lulus. Seluruh kode, laporan PDF, slide PDF, tautan model Drive, serta paket Docker Hugging Face Spaces tersedia di repositori tim. Terima kasih.">
       <div class="closing-top">
         <div class="closing-logo-pill">
           <img src="assets/logos/tel-u-logo.png" alt="Logo Resmi Universitas Telkom" />
@@ -1263,34 +1258,34 @@
       </div>
 
       <div>
-        <h2 class="closing-title">Sistem Normalisasi Lokal Tervalidasi Penuh dan Siap Direplikasi Melalui Repositori Tim</h2>
+        <h2 class="closing-title">Sistem Hibrida Tervalidasi Penuh dengan Paket Replikasi &amp; Deployment Publik</h2>
 
         <div class="closing-stats">
           <div class="closing-stat-card highlight">
-            <div class="closing-stat-val">60,05</div>
-            <div class="closing-stat-lbl"><strong>ChrF++ Ollama</strong><br />+23,02 (+62,2%) vs 37,03</div>
+            <div class="closing-stat-val">72,73</div>
+            <div class="closing-stat-lbl"><strong>ChrF++ OOD (n=40)</strong><br />+17,29 vs QLoRA · Sem 0,9098</div>
           </div>
           <div class="closing-stat-card">
-            <div class="closing-stat-val">-52,0%</div>
-            <div class="closing-stat-lbl"><strong>WER &amp; CER Turun</strong><br />WER 0,5011 · CER 0,3743</div>
+            <div class="closing-stat-val">61,49</div>
+            <div class="closing-stat-lbl"><strong>ChrF++ In-Domain</strong><br />+22,09 vs Base · Sem 0,8471</div>
           </div>
           <div class="closing-stat-card">
-            <div class="closing-stat-val">1,61 GB</div>
-            <div class="closing-stat-lbl"><strong>Puncak VRAM</strong><br />RTX 2050 · 24,7 menit</div>
+            <div class="closing-stat-val">95–98%</div>
+            <div class="closing-stat-lbl"><strong>Guardrail Pass</strong><br />+0,04 dtk overhead · EYD V</div>
           </div>
           <div class="closing-stat-card">
-            <div class="closing-stat-val">940,4 MB</div>
-            <div class="closing-stat-lbl"><strong>GGUF Q4_K_M</strong><br />0,29–0,49 dtk · pytest 5/5</div>
+            <div class="closing-stat-val">17/17</div>
+            <div class="closing-stat-lbl"><strong>Unit Test Pytest</strong><br />940,4 MB · HF Spaces Ready</div>
           </div>
         </div>
 
         <div class="closing-bottom">
           <div class="closing-box">
-            <div class="closing-box-title">Akses Artefak &amp; Replikasi</div>
+            <div class="closing-box-title">Akses Artefak &amp; Deployment Publik</div>
             <div class="closing-box-text">
-              <strong>GitHub:</strong> <span class="mono" style="font-size: 16px;">github.com/IvanderDzaky/indo-slang-normalizer-llm</span> (PR #1–#5)<br />
-              <strong>Laporan MiKTeX:</strong> 29 halaman · 0 galat · <code>tools/build_report.py</code><br />
-              <strong>GGUF Drive:</strong> Tautan model tersedia di <code>README.md</code>
+              <strong>GitHub:</strong> <span class="mono" style="font-size: 16px;">github.com/IvanderDzaky/indo-slang-normalizer-llm</span> (PR #1–#11)<br />
+              <strong>HF Spaces Docker:</strong> <code>deployment/hf_space/deploy_to_hf.py</code><br />
+              <strong>Laporan &amp; GGUF:</strong> PDF MiKTeX + tautan Drive publik di <code>README.md</code>
             </div>
           </div>
           <div class="closing-box">
@@ -1305,8 +1300,8 @@
       </div>
 
       <div class="closing-footer">
-        <span>Qwen 2.5 1.5B QLoRA · Normalisasi Bahasa Gaul EYD V</span>
-        <span>12 / 12</span>
+        <span>Qwen 2.5 1.5B Hibrida · QLoRA + Dynamic RAG + Guardrail EYD V</span>
+        <span>12/12</span>
       </div>
     </section>
 

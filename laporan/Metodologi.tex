@@ -8,24 +8,25 @@ Sistem normalisasi bahasa gaul dibangun dalam enam tahap terintegrasi (yang terb
 \centering
 \begin{tikzpicture}[
     node distance=0.8cm and 0.5cm,
-    box/.style={rectangle, draw=blue!60!black, fill=blue!6, rounded corners=3pt, text width=3.55cm, minimum height=1.15cm, align=center, font=\footnotesize\bfseries},
+    box/.style={rectangle, draw=blue!60!black, fill=blue!6, rounded corners=3pt, text width=3.6cm, minimum height=1.2cm, align=center, font=\footnotesize\bfseries},
+    accent/.style={rectangle, draw=red!65!black, fill=red!6, rounded corners=3pt, text width=3.6cm, minimum height=1.2cm, align=center, font=\footnotesize\bfseries},
     arrow/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}
 ]
-\node[box] (src) {1. Korpus Sumber\\{\normalfont\scriptsize 500 Seed EYD + \textit{ir-nlp-csui}}};
-\node[box, right=0.55cm of src] (pipe) {2. Pipeline Data\\{\normalfont\scriptsize \path{prepare_dataset.py}\\Filter EYD + Split 80/10/10}};
-\node[box, right=0.55cm of pipe] (jsonl) {3. Dataset ChatML\\{\normalfont\scriptsize \path{train/val/test.jsonl}\\(0 Data Leakage)}};
+\node[box] (src) {1. Korpus \& Glosarium\\{\normalfont\scriptsize 500 Seed + CSUI\\130+ Entri EYD V}};
+\node[box, right=0.5cm of src] (pipe) {2. Pipeline \& Split\\{\normalfont\scriptsize \path{prepare_dataset.py}\\520 + 40 OOD (0 leak)}};
+\node[box, right=0.5cm of pipe] (qlora) {3. QLoRA 4-Bit NF4\\{\normalfont\scriptsize Qwen2.5-1.5B-Instruct\\$r=16$, $\alpha=16$, \texttt{bf16}}};
 
-\node[box, below=0.95cm of jsonl] (qlora) {4. QLoRA 4-Bit NF4\\{\normalfont\scriptsize Qwen2.5-1.5B-Instruct\\$r=16$, $\alpha=16$, \texttt{bf16}}};
-\node[box, left=0.55cm of qlora] (gguf) {5. Merge \& GGUF\\{\normalfont\scriptsize \path{llama.cpp} + \textit{imatrix}\\\texttt{Q4\_K\_M} (940,4 MB)}};
-\node[box, left=0.55cm of gguf] (ollama) {6. Ollama \& Gradio\\{\normalfont\scriptsize \texttt{Modelfile} ChatML\\\texttt{app.py} + evaluator}};
+\node[box, below=0.95cm of qlora] (gguf) {4. GGUF \texttt{Q4\_K\_M}\\{\normalfont\scriptsize \path{llama.cpp} + \textit{imatrix}\\940,4 MB (338 tensor)}};
+\node[accent, left=0.5cm of gguf] (rag) {5. RAG + Guardrail\\{\normalfont\scriptsize \textit{Pre-grounding} OOV\\EYD V + \textit{guided retry}}};
+\node[box, left=0.5cm of rag] (serve) {6. Dual Serving \& UI\\{\normalfont\scriptsize Ollama / HF Spaces\\Gradio 6.x (4-Tab)}};
 
 \draw[arrow] (src) -- (pipe);
-\draw[arrow] (pipe) -- (jsonl);
-\draw[arrow] (jsonl) -- (qlora);
+\draw[arrow] (pipe) -- (qlora);
 \draw[arrow] (qlora) -- (gguf);
-\draw[arrow] (gguf) -- (ollama);
+\draw[arrow] (gguf) -- (rag);
+\draw[arrow] (rag) -- (serve);
 \end{tikzpicture}
-\caption{Arsitektur sistem \textit{end-to-end} normalisasi bahasa gaul lokal berbasis Qwen 2.5 QLoRA}
+\caption{Arsitektur hibrida tiga lapis: QLoRA 4-bit, \textit{Dynamic Slang-EYD RAG}, dan \textit{Guardrail} pasca-generasi dengan dukungan backend ganda}
 \label{fig:arsitektur}
 \end{figure}
 
@@ -87,4 +88,16 @@ Kuantisasi GGUF & \texttt{Q4\_K\_M} standar & \texttt{Q4\_K\_M} berkalibrasi \te
 
 Adapter LoRA final (\texttt{checkpoint-208}) digabungkan ke bobot FP16 \textit{Qwen/Qwen2.5-1.5B-Instruct} pada RAM CPU (\code{merge\_and\_unload()}), dikonversi menjadi GGUF FP16 menggunakan \code{convert\_hf\_to\_gguf.py} dari \textit{llama.cpp} (\texttt{b13370}), lalu dikalibrasi dengan \code{llama-imatrix.exe} (24 \textit{chunk} dari \code{train.jsonl}, tanpa menyentuh data uji) sebelum dikuantisasi menjadi \code{qwen2.5-gaul-ft.Q4\_K\_M.gguf} (940,4 MB, 338 tensor, arsitektur \texttt{qwen2}).
 
-Pada tahap deployment (PR \#3), inspeksi \code{ollama show --modelfile} mengungkap bahwa impor GGUF mentah tanpa definisi \texttt{TEMPLATE} menyebabkan Ollama jatuh ke templat polos \texttt{\{\{ .Prompt \}\}}. Perbaikan dilakukan dengan menambahkan blok \texttt{TEMPLATE} resmi \textit{ChatML} Qwen 2.5 beserta token berhenti \texttt{<|im\_start|>} dan \texttt{<|im\_end|>} pada \code{deployment/Modelfile}. Antarmuka \code{deployment/app.py} diperbarui ke standar \textit{Gradio} 6.x dengan sinkronisasi otomatis terhadap \code{configs/model\_config.yaml}, tampilan latensi tiap model, tombol contoh uji lintas kategori, dan penanganan galat koneksi Ollama.
+Pada tahap deployment (PR \#3), inspeksi \code{ollama show --modelfile} mengungkap bahwa impor GGUF mentah tanpa definisi \texttt{TEMPLATE} menyebabkan Ollama jatuh ke templat polos \texttt{\{\{ .Prompt \}\}}. Perbaikan dilakukan dengan menambahkan blok \texttt{TEMPLATE} resmi \textit{ChatML} Qwen 2.5 beserta token berhenti \texttt{<|im\_start|>} dan \texttt{<|im\_end|>} pada \code{deployment/Modelfile}.
+
+\section{Arsitektur Hibrida: Dynamic Slang-EYD RAG, Guardrail, dan Deployment Publik}
+
+Untuk membedakan sistem dari normalisator bahasa gaul generik sekaligus menjawab keterbatasan model 1,5B murni, dibangun modul Python modular pada paket \code{src/} sebagai lapisan kecerdasan tambahan di atas \code{qwen2.5-gaul-ft}:
+
+\begin{enumerate}
+    \item \textbf{Glosarium Terstruktur \& \textit{Dynamic Slang-EYD RAG} (\code{src/slang\_rag.py}):} Berbasis \code{data/glossary/eyd\_slang\_glossary.json} (mencakup kategori \textit{slang\_oov\_2025}, \textit{kampus\_akademik}, \textit{singkatan\_klasik}, \textit{code\_switching}, dan \textit{aturan\_eyd\_v}). Pencarian dilakukan secara dua tahap: pencocokan batas kata/frasa (\textit{exact word-boundary}, terpanjang dahulu) diikuti \textit{fallback} TF-IDF \textit{character n-gram} ($n=3$--$5$, ambang \textit{cosine} $\ge 0{,}78$) untuk menangani pemanjangan huruf (\textit{kalcerrr} $\rightarrow$ \textit{kalcer}) dengan filter anti-cocok terhadap kata target baku. Pada model \textit{fine-tuned}, digunakan mode selektif \code{oov\_only} berstrategi \textbf{\textit{lexical pre-grounding}} (mengganti token OOV/EYD sebelum masuk ke giliran \code{user} sambil mempertahankan \textit{system prompt} tunggal pelatihan). Pada model dasar \textit{zero-shot}, digunakan mode \code{all} berbasis \textit{system prompt}. Pengguna juga dapat menambahkan slang baru secara \textit{live} di memori tanpa \textit{re-training}.
+    \item \textbf{\textit{Post-Generation Guardrail} \& \textit{Guided Retry} (\code{src/guardrail.py}):} Menjalankan tiga lapis proteksi deterministik: (a) sanitasi awalan label/kutip dan polesan EYD V (\textit{satu belas} $\rightarrow$ \textit{sebelas}, \textit{beritahu} $\rightarrow$ \textit{beri tahu}, \textit{analisa} $\rightarrow$ \textit{analisis}, \textit{resiko} $\rightarrow$ \textit{risiko}, \textit{handphone} $\rightarrow$ \textit{telepon genggam}, kapitalisasi, dan tanda baca akhir tanya/titik), (b) audit pronomina (\textit{sy...km} wajib mempertahankan pronomina orang kedua), arah permintaan (\textit{blh pinjem} tidak boleh menjadi \textit{meminjamkan}), pelestarian bilangan, anti-halusinasi (\textit{menelepon} tanpa konteks telepon pada \textit{ghosting}), dan deteksi residu slang, serta (c) maksimal 1 kali \textit{guided retry} (\texttt{temperature=0.05}) yang hanya diterima apabila jumlah isu berat benar-benar berkurang (aturan anti-regresi).
+    \item \textbf{Benchmark \textit{Out-of-Distribution} (OOD) Bebas Kebocoran (\code{data/benchmarks/ood\_eval.jsonl}):} Terdiri atas \textbf{40 pasangan kalimat} terbagi rata ke empat sub-kategori (masing-masing 10 sampel): \textit{slang\_oov\_2025} (terverifikasi 0 kemunculan pada \code{train.jsonl}), \textit{kampus\_akademik}, \textit{jebakan\_guardrail}, dan \textit{chat\_real\_codemix}. Seluruh sampel terverifikasi 0 irisan terhadap \code{train.jsonl}, \code{val.jsonl}, dan \code{test.jsonl}.
+    \item \textbf{Evaluasi Semantik, \textit{Visual Diff}, \textit{Multi-Register}, \& \textit{Batch} (\code{src/semantic\_eval.py}, \code{src/diff\_analyzer.py}, \code{src/pipeline.py}):} Mengukur \textit{cosine similarity} berbasis \code{paraphrase-multilingual-MiniLM-L12-v2} \citep{reimers2019sbert} (dengan \textit{fallback} TF-IDF karakter untuk uji unit \textit{offline}), menampilkan \textit{diff} kata berwarna beserta kategori dan skor kepatuhan EYD V (0--100), mendukung tiga register (\textit{EYD V Baku}, \textit{Santun Akademik}, dan \textit{Profesional Ringkas}), serta pemrosesan batch hingga 100 baris CSV/TXT.
+    \item \textbf{Dual Backend \& Paket Deployment Publik (\code{src/inference\_backend.py}, \code{deployment/hf\_space/}):} Antarmuka \textit{Gradio} 6.x 4-tab mendukung backend \code{ollama} (lokal, perbandingan \textit{side-by-side}) maupun \code{llama\_cpp} (kontainer \textit{Docker} CPU untuk \textit{Hugging Face Spaces} publik dengan unduhan otomatis GGUF dari repositori Hugging Face Hub atau tautan Google Drive). Skrip publikasi satu perintah disediakan pada \code{deployment/hf\_space/deploy\_to\_hf.py}, sementara opsi cepat \code{--share} disematkan di \code{deployment/app.py}.
+\end{enumerate}
