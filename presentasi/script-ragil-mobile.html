@@ -403,12 +403,11 @@
         </div>
         <span class="wc-tag"></span>
       </div>
-      <h2 class="card-title">500 Seed EYD + Filter CSUI Tanpa Data Leakage</h2>
-      <div class="cue"><strong>Cue:</strong> Tunjuk baris total <code>520</code> di tabel, lalu 3 kotak bawah.</div>
+      <h2 class="card-title">520 Data EYD + 40 OOD + Glosarium 143 Entri</h2>
+      <div class="cue"><strong>Cue:</strong> Tunjuk baris <code>ood_eval.jsonl</code> dan baris merah glosarium 143 entri.</div>
       <div class="spoken">
-        <p>Terima kasih Ivander. Seed awal repositori baru berisi <span class="key-num">49 pasang</span>, lalu saya kurasi bertahap menjadi tepat <span class="key-num">500 pasang unik</span> berstandar EYD V—mencakup singkatan klasik, slang 2024–2026 seperti <em>yapping</em> dan <em>fomo</em>, campur kode, serta angka <em>diam2</em>.</p>
-        <p>Di <code>prepare_dataset.py</code>, saya memperbaiki bug parser separator <code>---</code> pada korpus <code>ir-nlp-csui</code> hingga memperoleh <span class="key-num">4.761</span> pasang valid, lalu menyaring ketat spam dan kata non-EYD seperti <em>enggak</em> hingga tersisa <span class="key-num">20</span> pasang terbersih.</p>
-        <p>Total <span class="key-num">520</span> pasang dibagi <em>stratified</em> 80/10/10 menjadi <span class="key-num">416 train, 52 val, 52 test</span>—nol <em>overlap</em> dan <code>pytest</code> <span class="key-num">5/5</span> lolos.</p>
+        <p>Terima kasih Ivander. Selain <span class="key-num">520 pasang</span> <em>ChatML</em> terstratifikasi 80/10/10 (416 train, 52 val, 52 test) dari 500 seed dan 20 CSUI bersih hasil perbaikan parser <code>---</code>, kami menambahkan dua artefak pembeda.</p>
+        <p>Pertama, benchmark <strong>OOD</strong> berisi <span class="key-num">40 sampel</span> bebas kebocoran (slang 2025 nol di train, kampus, jebakan EYD, dan <em>code-mix</em>). Kedua, glosarium <code>eyd_slang_glossary.json</code> (<span class="key-num">143 entri</span>) yang mendukung tambahan istilah <em>live</em>. Seluruh <code>pytest</code> <span class="key-num">17/17</span> lolos.</p>
       </div>
     </article>
 
@@ -421,11 +420,11 @@
         </div>
         <span class="wc-tag"></span>
       </div>
-      <h2 class="card-title">Iterasi v1 ke v2: Jaga Gaya EYD &amp; Kalibrasi Imatrix</h2>
-      <div class="cue"><strong>Cue:</strong> Bandingkan kolom kiri (v1) dengan kolom kanan merah (v2).</div>
+      <h2 class="card-title">Lexical Pre-Grounding Hindari Pergeseran Prompt 1,5B</h2>
+      <div class="cue"><strong>Cue:</strong> Bandingkan kolom kiri (System-Prompt RAG) vs kolom kanan merah (Pre-Grounding + Guardrail).</div>
       <div class="spoken">
-        <p>Kami melewati dua eksperimen penuh. Pada <strong>v1</strong> (rasio <span class="key-num">1:1</span>, 407 CSUI + 407 modern, 3 epoch), porsi 50% CSUI ternyata menyeret gaya model menjadi ragam cakapan—masih muncul kata <em>"enggak"</em> dan huruf kecil.</p>
-        <p>Di <strong>v2</strong>, saya menerapkan empat perbaikan: menaikkan korpus EYD modern menjadi <span class="key-num">96,2%</span>, melatih <span class="key-num">4 epoch</span> (<code>lr=1,2e-4</code>, 208 langkah), memilih <code>checkpoint-208</code> berdasarkan uji <code>test.jsonl</code>, serta mengkalibrasi GGUF <code>Q4_K_M</code> dengan <code>llama-imatrix</code> (<span class="key-num">24</span> <em>chunk</em> dari <code>train.jsonl</code>) agar presisi bobot LoRA tetap terjaga.</p>
+        <p>Uji percontohan langsung di Ollama mengungkap temuan kunci: menyisipkan aturan RAG di <em>system prompt</em> pada adapter 1,5B memicu <em>prompt-distribution shift</em>—kata <em>sempro</em> hilang dan <code>km</code> berubah jadi <em>kemarin</em>.</p>
+        <p>Solusinya adalah <strong><em>lexical pre-grounding</em> selektif</strong> (<code>oov_only</code>): <em>system prompt</em> tetap identik seperti saat pelatihan, sedangkan istilah OOV/EYD dipadankan langsung di giliran <code>user</code>. Keluarannya lalu diaudit <strong>Guardrail</strong> (EYD V, <em>sebelas</em>, pronomina, arah pinjam, halusinasi) plus <span class="key-num">1x</span> <em>guided retry</em> anti-regresi.</p>
       </div>
     </article>
 

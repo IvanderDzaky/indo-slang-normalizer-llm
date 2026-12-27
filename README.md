@@ -4,9 +4,24 @@
 ![Fine--Tuning](https://img.shields.io/badge/Fine--Tuning-4--bit%20QLoRA-green)
 ![Export](https://img.shields.io/badge/Format-GGUF%20Q4__K__M%20%2B%20imatrix-orange)
 ![Serving](https://img.shields.io/badge/Local%20Serving-Ollama%20%2B%20Gradio-blueviolet)
-![Tests](https://img.shields.io/badge/Tests-pytest%205%2F5%20passing-brightgreen)
+![Tests](https://img.shields.io/badge/Tests-pytest%2017%2F17%20passing-brightgreen)
+![Architecture](https://img.shields.io/badge/Hybrid-QLoRA%20%2B%20Dynamic%20RAG%20%2B%20Guardrail-crimson)
 
-Proyek NLP lokal untuk menormalisasi kalimat bahasa gaul, singkatan chat, slang Gen-Z/media sosial (2024–2026), dan *code-switching* Indonesia–Inggris menjadi **bahasa Indonesia baku sesuai EYD V** tanpa mengubah makna aslinya. Model berbasis `Qwen/Qwen2.5-1.5B-Instruct` yang di-*fine-tune* dengan QLoRA 4-bit, diekspor ke GGUF `Q4_K_M`, dijalankan lokal melalui **Ollama**, dan dibandingkan *side-by-side* lewat antarmuka **Gradio**.
+Proyek NLP berbasis **arsitektur hibrida tiga lapis** untuk menormalisasi kalimat bahasa gaul, singkatan chat, slang Gen-Z/media sosial (2024–2026), istilah akademik kampus, dan *code-switching* Indonesia–Inggris menjadi **bahasa Indonesia baku sesuai EYD V** tanpa mengubah makna aslinya.
+
+**Lima Pembeda Utama dari Normalisator Bahasa Gaul Generik:**
+1. **Model Fine-Tuned Kompak (`qwen2.5-gaul-ft`):** `Qwen/Qwen2.5-1.5B-Instruct` di-*fine-tune* dengan QLoRA 4-bit NF4, diekspor ke GGUF `Q4_K_M + imatrix` (940,4 MB).
+2. **Dynamic Slang-EYD V RAG (*Zero-Retrain*):** Glosarium terstruktur **143 entri** ([`data/glossary/eyd_slang_glossary.json`](data/glossary/eyd_slang_glossary.json)) berstrategi ***lexical pre-grounding*** selektif (`oov_only`) sehingga slang baru 2025–2026 & istilah kampus dapat ditambah **live lewat UI tanpa *re-training*** dan tanpa menggeser *system prompt* pelatihan.
+3. **Post-Generation Guardrail & Anti-Halusinasi:** Audit otomatis EYD V (`satu belas → sebelas`, `beritahu → beri tahu`, `sekedar → sekadar`), pronomina (`sy...km`), arah permintaan (`meminjam` vs `meminjamkan`), residu slang, dan *guided retry* 1x anti-regresi.
+4. **Explainable Diff, Multi-Register & Batch CSV/TXT:** Tiga gaya keluaran (`EYD V Baku`, `Santun Akademik / Chat Dosen`, `Profesional Ringkas`), *diff* kata berwarna, skor kepatuhan EYD V (0–100), dan pemrosesan massal hingga 100 baris.
+5. **Dual Deployment (Publik & Lokal):** Siap dijalankan lokal via **Ollama** maupun dipublikasikan ke **Hugging Face Spaces Docker** ([`deployment/hf_space/`](deployment/hf_space/), `llama-cpp-python` tanpa Ollama).
+
+> [!IMPORTANT]
+> **Info Deployment (Publik & Lokal)**
+> - **Paket Deployment Publik (Hugging Face Spaces Docker):** [`deployment/hf_space/`](deployment/hf_space/) — publikasi 1 perintah lewat `hf auth login && python deployment/hf_space/deploy_to_hf.py` (lihat [`deployment/hf_space/README.md`](deployment/hf_space/README.md)).
+> - **Tautan Publik Instan (Demo Langsung):** `python deployment/app.py --share` menghasilkan tautan `https://*.gradio.live`.
+> - **Bobot Model Publik (Google Drive, 940,4 MB, tanpa login):** [Unduh `qwen2.5-gaul-ft.Q4_K_M.gguf`](https://drive.google.com/file/d/1Acty4zS3OucnTrdn48l80anDe-5_5anI/view?usp=drivesdk)
+> - **Panduan Lengkap Lokal & Publik:** [deployment/TROUBLESHOOTING.md](deployment/TROUBLESHOOTING.md)
 
 > [!NOTE]
 > - Panduan kolaborasi branch, checklist tiap peran, dan alur serah terima tim: [docs/WORKFLOW.md](docs/WORKFLOW.md)
@@ -57,15 +72,27 @@ configs/
 data/
   raw/modern_slang_seed.jsonl     500 pasang dataset slang modern & singkatan baku EYD
   processed/                      Split ChatML terstratifikasi: train.jsonl, val.jsonl, test.jsonl
+  glossary/eyd_slang_glossary.json  143 entri glosarium Dynamic RAG (OOV 2025, kampus, EYD V)
+  benchmarks/ood_eval.jsonl       40 sampel benchmark OOD bebas kebocoran (4 kategori × 10)
   scripts/prepare_dataset.py      Pipeline pembersihan, filter EYD, augmentasi CSV, dan split 80/10/10
+src/
+  slang_rag.py                    Dynamic Slang-EYD RAG (exact + TF-IDF fuzzy + lexical pre-grounding)
+  guardrail.py                    Verifier EYD V, pronomina, arah pinjam, bilangan, anti-halusinasi & retry
+  semantic_eval.py                Semantic Similarity (paraphrase-multilingual-MiniLM-L12-v2)
+  diff_analyzer.py                Visual diff per kata, rasio tidak baku & skor kepatuhan EYD V
+  inference_backend.py            Dual backend: OllamaBackend (lokal) & LlamaCppBackend (HF Spaces)
+  pipeline.py                     Orkestrator hibrida, 3 register keluaran & batch processor CSV/TXT
 deployment/
   Modelfile                       Definisi model Ollama (ChatML Qwen 2.5 + GGUF Q4_K_M)
-  app.py                          Antarmuka Gradio 6.x perbandingan sebelum vs sesudah fine-tuning
-  TROUBLESHOOTING.md              Panduan instalasi lokal dan pemecahan kendala Ollama/Gradio
+  app.py                          Antarmuka Gradio 6.x 4-tab (Diff, Live RAG, Batch CSV, Benchmark)
+  hf_space/                       Paket Docker publik Hugging Face Spaces + skrip deploy_to_hf.py
+  TROUBLESHOOTING.md              Panduan instalasi lokal, deployment publik & pemecahan kendala
 docs/
   WORKFLOW.md                     Panduan kolaborasi Git, checklist peran, dan serah terima tim
-  evaluation_report.md            Laporan evaluasi resmi ChrF++/WER/CER, kualitatif, dan analisis kesalahan
-  assets/                         Aset visual: loss_curve.png, benchmark_comparison.png, gradio_demo.png, ollama_eval_terminal.png
+  evaluation_report.md            Laporan evaluasi resmi In-Domain + ablasi 4-konfigurasi OOD
+  evaluation_notes.md             Catatan audit metodologis & keterbatasan evaluasi
+  benchmarks/hybrid_ablation_results.json  Data mentah hasil ablasi 4-konfigurasi (SSOT)
+  assets/                         Aset visual: loss_curve, benchmark_comparison, hybrid_ablation_ood, ood_category_breakdown, gradio_demo
 laporan/
   main.tex                        Sumber LaTeX (template Universitas Telkom) & bab laporan (Cover, Abstrak, BAB I-V, Lampiran)
   Laporan-tugas-...-eyd.pdf       Laporan akhir PDF hasil kompilasi MiKTeX (pdflatex + bibtex)
@@ -79,8 +106,10 @@ presentasi/
   Presentasi-...-QLoRA.pdf        Deck presentasi PDF 16:9 (12 slide, terverifikasi Visual QA 100%)
   assets/                         Logo resmi Tel-U, grafik 300 DPI, diagram SVG, ikon Lucide, dan screenshot
 tests/
-  test_prompt_and_model.py        Unit test validasi config, seed, dan skema ChatML
+  test_prompt_and_model.py        Unit test validasi config, seed, dan skema ChatML (5 test)
+  test_hybrid_pipeline.py         Unit test RAG, guardrail, diff, register, OOD zero-leakage (12 test)
   evaluate_models.py              Skrip evaluasi otomatis ChrF++, WER, dan CER via API Ollama
+  evaluate_hybrid.py              Ablasi 4-konfigurasi (In-Domain + OOD + Semantic MiniLM + Guardrail)
 tools/
   build_report.py                 Skrip kompilasi otomatis laporan LaTeX ke PDF melalui MiKTeX
   generate_slide_assets.py        Generator aset visual 300 DPI & diagram SVG untuk deck presentasi
@@ -121,7 +150,29 @@ Evaluasi resmi dijalankan dengan `python tests/evaluate_models.py` menggunakan `
 
 ![Perbandingan Metrik Evaluasi Ollama Base vs Fine-Tuned](docs/assets/benchmark_comparison.png)
 
-### Pratinjau Antarmuka Gradio (Side-by-Side)
+### Evaluasi Ablasi 4-Konfigurasi Arsitektur Hibrida (In-Domain & OOD)
+
+Data mentah lengkap tersedia di [`docs/benchmarks/hybrid_ablation_results.json`](docs/benchmarks/hybrid_ablation_results.json) (dijalankan lewat `python tests/evaluate_hybrid.py` menggunakan metrik `Semantic Similarity` dari `paraphrase-multilingual-MiniLM-L12-v2`).
+
+| Benchmark | Konfigurasi | ChrF++ (↑) | WER (↓) | CER (↓) | Semantic (↑) | Guardrail Pass | Latensi |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **In-Domain** (`n=52`) | Base (`qwen2.5:1.5b`) | `39.40` | `0.8958` | `0.6105` | `0.7323` | `75.0%` | `0.31 s` |
+| **In-Domain** (`n=52`) | Base + Dynamic RAG (`all`) | `40.29` | `0.9512` | `0.6983` | `0.7521` | `67.3%` | `0.30 s` |
+| **In-Domain** (`n=52`) | QLoRA (`qwen2.5-gaul-ft`) | `58.02` | `0.5322` | `0.3972` | `0.8396` | `96.2%` | `0.28 s` |
+| **In-Domain** (`n=52`) | **Hybrid (`QLoRA + RAG + Guardrail`)** | **`61.49`** | **`0.5166`** | `0.3985` | **`0.8471`** | **`98.1%`** | **`0.29 s`** |
+| **OOD Zero-Leak** (`n=40`) | Base (`qwen2.5:1.5b`) | `31.45` | `0.8055` | `0.5380` | `0.6697` | `72.5%` | `0.23 s` |
+| **OOD Zero-Leak** (`n=40`) | Base + Dynamic RAG (`all`) | `51.60` | `0.5511` | `0.3405` | `0.8385` | `45.0%` | `0.23 s` |
+| **OOD Zero-Leak** (`n=40`) | QLoRA (`qwen2.5-gaul-ft`) | `55.44` | `0.5636` | `0.4172` | `0.7814` | `82.5%` | `0.29 s` |
+| **OOD Zero-Leak** (`n=40`) | **Hybrid (`QLoRA + RAG + Guardrail`)** | **`72.73`** | **`0.4040`** | **`0.2846`** | **`0.9098`** | **`95.0%`** | **`0.33 s`** |
+
+- **In-Domain:** **+3,47 ChrF++** di atas QLoRA murni (**+22,09** di atas Base) dan **98,1%** Guardrail Pass.
+- **OOD (slang baru 2025, kampus, code-mix, jebakan EYD):** **+17,29 ChrF++** di atas QLoRA murni (**+41,28** di atas Base), **+0,1284 Semantic Similarity**, dan **+12,5 pp Guardrail Pass Rate** hanya dengan tambahan latensi **`0,04` detik/kalimat**.
+
+![Perbandingan Ablasi 4-Konfigurasi In-Domain vs OOD](docs/assets/hybrid_ablation_ood.png)
+
+![Lonjakan Kinerja Per Kategori OOD](docs/assets/ood_category_breakdown.png)
+
+### Pratinjau Antarmuka Gradio 6.x 4-Tab (Diff Visual, Live RAG & Guardrail)
 
 ![Tangkapan Layar UI Perbandingan Gradio](docs/assets/gradio_demo.png)
 

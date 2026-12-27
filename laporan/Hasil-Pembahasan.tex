@@ -151,4 +151,83 @@ Analisis kualitatif pada keluaran model fine-tuned mengidentifikasi tiga pola ke
     \item \textbf{Penulisan Bilangan Belasan:} Pada frasa \textit{``jam 11 siang''}, model sempat menghasilkan \textit{``pukul satu belas siang''} alih-alih \textit{``pukul sebelas siang''}.
 \end{enumerate}
 
-Temuan ini wajar untuk LLM kompak 1,5B dengan korpus latih 416 pasang kalimat, namun secara keseluruhan kualitas kebakuan EYD, kapitalisasi, tanda baca, dan pemahaman slang modern meningkat drastis dibandingkan model dasar \code{qwen2.5:1.5b}.
+Temuan ini wajar untuk LLM kompak 1,5B dengan korpus latih 416 pasang kalimat, dan menjadi pemicu langsung lahirnya arsitektur hibrida yang dievaluasi pada subbab berikutnya.
+
+\section{Evaluasi Ablasi Arsitektur Hibrida (In-Domain \& OOD)}
+
+Untuk mengukur secara objektif nilai tambah pembeda proyek, dijalankan evaluasi ablasi 4-konfigurasi menggunakan skrip \code{python tests/evaluate\_hybrid.py} pada Ollama lokal (\texttt{temperature=0.1}, \texttt{top\_p=0.9}, \texttt{num\_predict=128}) terhadap dua benchmark bebas kebocoran: \textbf{In-Domain} (\code{test.jsonl}, 52 sampel) dan \textbf{Out-of-Distribution / OOD} (\code{ood\_eval.jsonl}, 40 sampel). Selain ChrF++, WER, dan CER, ditambahkan metrik kesamaan makna \textbf{\textit{Semantic Similarity}} (\code{paraphrase-multilingual-MiniLM-L12-v2}) serta \textbf{\textit{Guardrail Pass Rate}}.
+
+\begin{table}[H]
+\centering
+\caption{Hasil ablasi 4-konfigurasi pada benchmark \textit{in-domain} (52 sampel) dan OOD (40 sampel)}
+\label{tab:ablasi-hibrida}
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\textwidth}{|L{3.75cm}|R{1.2cm}|R{1.2cm}|R{1.2cm}|R{1.2cm}|R{1.25cm}|X|}
+\hline
+\textbf{Benchmark / Konfigurasi} & \textbf{ChrF++ ($\uparrow$)} & \textbf{WER ($\downarrow$)} & \textbf{CER ($\downarrow$)} & \textbf{Sem. ($\uparrow$)} & \textbf{Pass (\%)} & \textbf{Lat. (dtk)} \\
+\hline
+\multicolumn{7}{|l|}{\textbf{In-Domain (\path{data/processed/test.jsonl}, $n=52$)}} \\
+\hline
+Base (\path{qwen2.5:1.5b}) & 39,40 & 0,8958 & 0,6105 & 0,7323 & 75,0 & 0,31 \\
+\hline
+Base + Dynamic RAG (\code{all}) & 40,29 & 0,9512 & 0,6983 & 0,7521 & 67,3 & 0,30 \\
+\hline
+QLoRA (\path{qwen2.5-gaul-ft}) & 58,02 & 0,5322 & 0,3972 & 0,8396 & 96,2 & 0,28 \\
+\hline
+\textbf{Hybrid (QLoRA+RAG+Guard.)} & \textbf{61,49} & \textbf{0,5166} & 0,3985 & \textbf{0,8471} & \textbf{98,1} & \textbf{0,29} \\
+\hline
+\multicolumn{7}{|l|}{\textbf{Out-of-Distribution Zero-Leakage (\path{data/benchmarks/ood_eval.jsonl}, $n=40$)}} \\
+\hline
+Base (\path{qwen2.5:1.5b}) & 31,45 & 0,8055 & 0,5380 & 0,6697 & 72,5 & 0,23 \\
+\hline
+Base + Dynamic RAG (\code{all}) & 51,60 & 0,5511 & 0,3405 & 0,8385 & 45,0 & 0,23 \\
+\hline
+QLoRA (\path{qwen2.5-gaul-ft}) & 55,44 & 0,5636 & 0,4172 & 0,7814 & 82,5 & 0,29 \\
+\hline
+\textbf{Hybrid (QLoRA+RAG+Guard.)} & \textbf{72,73} & \textbf{0,4040} & \textbf{0,2846} & \textbf{0,9098} & \textbf{95,0} & \textbf{0,33} \\
+\hline
+\end{tabularx}
+\end{table}
+
+Sebagaimana terlihat pada Tabel \ref{tab:ablasi-hibrida} dan Gambar \ref{fig:hybrid-ablation}, strategi \textit{lexical pre-grounding} pada arsitektur hibrida berhasil menghindari regresi pada data \textit{in-domain} (\textbf{+3,47 poin ChrF++} dibanding QLoRA murni, \textit{Guardrail Pass} 98,1\%) sekaligus mendorong lonjakan dramatis pada data \textbf{OOD slang baru \& jebakan EYD}: \textbf{ChrF++ melonjak dari 55,44 menjadi 72,73 (+17,29 poin; +41,28 di atas Base)}, \textit{Semantic Similarity} naik dari 0,7814 ke \textbf{0,9098 (+0,1284)}, dan WER turun dari 0,5636 ke \textbf{0,4040 (-28,3\%)} hanya dengan tambahan latensi 0,04 detik/kalimat.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{hybrid_ablation_ood.png}
+\caption{Perbandingan ablasi 4-konfigurasi (\textit{In-Domain} vs OOD) untuk metrik ChrF++ dan \textit{Semantic Similarity}}
+\label{fig:hybrid-ablation}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.82\textwidth]{ood_category_breakdown.png}
+\caption{Perbandingan kinerja \code{qwen2.5-gaul-ft} murni vs arsitektur hibrida pada empat kategori OOD ($n=10$/kategori; persentase dalam kurung menunjukkan \textit{Guardrail Pass Rate})}
+\label{fig:ood-category}
+\end{figure}
+
+Gambar \ref{fig:ood-category} merinci peningkatan pada keempat sub-kategori OOD: pada \textit{slang\_oov\_2025} ChrF++ naik dari 45,97 menjadi \textbf{63,27 (+17,30; Pass 100\%)}, pada \textit{kampus\_akademik} naik dari 50,23 menjadi \textbf{81,68 (+31,45; Pass 100\%)}, pada \textit{chat\_real\_codemix} naik dari 56,72 menjadi \textbf{71,80 (+15,08)}, dan pada \textit{jebakan\_guardrail} \textit{Guardrail Pass Rate} melonjak dari 50,0\% menjadi \textbf{90,0\%}. Contoh nyata perbaikan disajikan pada Tabel \ref{tab:hybrid-examples}.
+
+\begin{table}[H]
+\centering
+\caption{Contoh perbaikan konkret arsitektur hibrida atas kegagalan model QLoRA murni}
+\label{tab:hybrid-examples}
+\scriptsize
+\begin{tabularx}{\textwidth}{|L{1.1cm}|L{3.1cm}|L{3.5cm}|L{3.6cm}|X|}
+\hline
+\textbf{ID} & \textbf{Input Informal} & \textbf{QLoRA Murni} & \textbf{Hybrid (RAG+Guard.)} & \textbf{Mekanisme} \\
+\hline
+\code{ood-03} & \textit{gw salfok sm desain slide presentasi km} & Saya sepenuhnya fokus pada membuat desain presentasi kelas. & Saya salah fokus dengan desain poster presentasi Anda. & RAG \code{salfok, km} (+0,7140 Sem.) \\
+\hline
+\code{ood-10} & \textit{gw lg bokek jd blm bs checkout barang preloved itu} & Saya sedang berpergian belanja... belum bisa melakukan pembayaran... & Saya sedang tidak memiliki uang sehingga belum dapat menyelesaikan pembelian barang bekas terawat. & RAG \code{bokek, checkout, preloved} \\
+\hline
+\code{ood-18} & \textit{klo ikut ukm robotika, beban sks msh aman ga?} & ...ujian matematika kelas menengah pertama (UKM) robotika... & Jika tergabung dalam unit kegiatan mahasiswa robotika, apakah beban satuan kredit semester masih aman? & RAG \code{ukm, sks} (+0,3226 Sem.) \\
+\hline
+\code{ood-26} & \textit{sekedar info, jadwal praktek lab pindah jam 11} & Sekedar informasi, jadwal praktek... pukul satu belas. & Sekadar informasi, jadwal praktik laboratorium berpindah pada pukul sebelas. & Guardrail EYD V + \textit{sebelas} \\
+\hline
+\code{ood-27} & \textit{dia nge-ghosting gw padahal kemaren udah janji diskusi} & Dia berhenti menelepon saya tanpa menyebut alasan... & Dia tidak menghubungi saya lagi karena kemarin sudah berjanji untuk bertukar pikiran. & Anti-halusinasi + \textit{retry} diterima \\
+\hline
+\end{tabularx}
+\end{table}
+
+Seluruh rangkaian pengujian otomatis proyek (\code{tests/test\_prompt\_and\_model.py} dan \code{tests/test\_hybrid\_pipeline.py}) berhasil lulus \textbf{17/17} dalam 2,27 detik. Verifikasi browser \textit{Playwright} terhadap antarmuka \textit{Gradio} 6.x 4-tab yang baru juga mencatat \textbf{0 galat konsol} dengan tangkapan layar terbaru pada Gambar \ref{fig:gradio-demo}.

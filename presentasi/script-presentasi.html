@@ -720,12 +720,12 @@
         </div>
         <a class="slide-link" href="index.html#slide-01" target="_blank" rel="noopener">Lihat Slide 01 →</a>
       </div>
-      <h3 class="card-slide-title">Fine-Tuning Qwen 2.5 1.5B dengan QLoRA 4-Bit untuk Normalisasi Bahasa Gaul ke EYD V</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk diagram kanan saat memberi contoh perubahan <em>"gw gbs ikut kls bsk"</em> dan <em>"dia yapping mulu dari tadi"</em> menjadi kalimat baku EYD V.</div>
+      <h3 class="card-slide-title">Arsitektur Hibrida Qwen 2.5 1.5B: QLoRA, Dynamic RAG, dan Guardrail EYD V</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk diagram kanan saat menjelaskan transformasi kalimat tidak baku menuju EYD V lewat tiga lapis hibrida.</div>
       <div class="spoken-text">
         <p>Selamat pagi Bapak Dr. Aditya Firman Ihsan dan rekan-rekan sekalian. Perkenalkan, saya Ivander Dzaky Khairullah bersama tiga rekan tim saya: Muhammad Ragil, Silmi Sila Nia Uma, dan Ahmad Rifqy Khalid.</p>
-        <p>Pada kesempatan ini, kami akan mempresentasikan tugas mata kuliah Generative AI berjudul <strong>Fine-Tuning Qwen 2.5 1.5B dengan QLoRA 4-Bit untuk Normalisasi Bahasa Gaul ke Bahasa Indonesia Baku Sesuai EYD V</strong>.</p>
-        <p>Seperti terlihat di sisi kanan slide, tujuan kami sangat konkret: mengubah kalimat informal seperti <em>"gw gbs ikut kls bsk"</em> atau slang baru <em>"dia yapping mulu dari tadi"</em> menjadi kalimat baku sesuai EYD V secara cepat dan sepenuhnya lokal tanpa bergantung pada API berbayar. Mari kita mulai dari akar permasalahannya.</p>
+        <p>Pada kesempatan ini, kami mempresentasikan proyek Generative AI berjudul <strong>Arsitektur Hibrida Qwen 2.5 1.5B: QLoRA, Dynamic RAG, dan Guardrail EYD V</strong>.</p>
+        <p>Di kelas terdapat beberapa kelompok dengan topik serupa, sehingga kami sengaja melampaui normalisator generik dengan membangun sistem tiga lapis yang dapat beradaptasi pada slang baru tanpa <em>re-training</em>, menjaga kepatuhan EYD V secara otomatis, serta siap diakses secara lokal maupun publik. Mari kita mulai dari akar perbedaannya.</p>
       </div>
     </article>
 
@@ -739,12 +739,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-02" target="_blank" rel="noopener">Lihat Slide 02 →</a>
       </div>
-      <h3 class="card-slide-title">Kamus Statis dan Zero-Shot LLM Gagal Menangkap Slang 2024–2026 Sesuai EYD</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Arahkan pandangan dari kartu kiri (3 hambatan), ke kartu kanan (3 pilar solusi), lalu tekankan kotak aksen merah Hipotesis di bagian bawah.</div>
+      <h3 class="card-slide-title">Normalisator 1,5B Murni Gagal di Slang OOV, Pronomina, dan Bilangan Belasan</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Arahkan pandangan dari kartu kiri (3 celah fine-tuning murni), ke kartu kanan (3 lapis hibrida), lalu kotak Hipotesis.</div>
       <div class="spoken-text">
-        <p>Mengapa normalisasi teks bahasa Indonesia masih menantang? Pertama, komunikasi digital berkembang sangat cepat—mulai dari singkatan penghilangan vokal seperti <code>gbs</code> dan <code>udh</code>, slang generasi muda 2024 hingga 2026 seperti <em>yapping</em> dan <em>gacor</em>, sampai campur kode Indonesia–Inggris. Pendekatan kamus statis cepat usang dan gagal memahami konteks kalimat.</p>
-        <p>Kedua, korpus normalisasi klasik seperti <code>ir-nlp-csui</code> masih penuh huruf kecil, kata cakapan seperti <em>enggak</em> dan <em>banget</em>, serta spam iklan media sosial. Ketiga, model LLM ringan berukuran 1,5 miliar parameter dalam mode <em>zero-shot</em> kerap membiarkan singkatan tetap utuh, sedangkan memakai API awan menimbulkan biaya berulang dan isu privasi.</p>
-        <p>Oleh sebab itu, kami merancang tiga pilar solusi lokal: membangun korpus EYD V yang bersih, mengadaptasi <code>Qwen2.5-1.5B-Instruct</code> dengan QLoRA 4-bit pada GPU 4 GB, dan menyajikannya lokal melalui Ollama dan Gradio. Hipotesis kami, kombinasi <em>assistant-only loss masking</em> pada data EYD bersih serta kalibrasi <code>imatrix</code> akan melonjakkan ChrF++ dan menekan WER serta CER secara signifikan.</p>
+        <p>Mengapa <em>fine-tuning</em> murni pada LLM 1,5 miliar parameter belum cukup? Dari evaluasi awal kami muncul tiga celah nyata. Pertama, slang dan akronim baru di luar data latih—seperti <em>kalcer</em>, <em>salfok</em>, dan <em>dosbing</em>—mudah memicu halusinasi. Kedua, kalimat jebakan kerap membuat arah permintaan terbalik menjadi <em>meminjamkan</em>, objek <code>km</code> bergeser, atau <em>jam 11</em> ditulis <em>satu belas</em>. Ketiga, metrik leksikal saja belum mengukur kesetiaan makna.</p>
+        <p>Karena itu, pembeda utama proyek kami adalah <strong>arsitektur hibrida tiga lapis</strong>: model <code>qwen2.5-gaul-ft</code> GGUF <code>Q4_K_M + imatrix</code>, <strong>Dynamic Slang-EYD V RAG</strong> berisi 143 entri yang dapat ditambah <em>live</em> tanpa <em>re-training</em>, serta <strong>Guardrail pasca-generasi</strong> lengkap dengan paket Docker Hugging Face Spaces publik.</p>
       </div>
     </article>
 
@@ -758,12 +757,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-03" target="_blank" rel="noopener">Lihat Slide 03 →</a>
       </div>
-      <h3 class="card-slide-title">Enam Tahap Terintegrasi Menghubungkan Korpus EYD hingga Ollama Lokal</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Telusuri aliran diagram kiri ke kanan (Tahap 01–06), sorot batang horizontal <code>configs/model_config.yaml</code>, lalu 4 kartu PR tim di bawah.</div>
+      <h3 class="card-slide-title">Enam Tahap Hibrida Menghubungkan Korpus EYD, RAG, Guardrail, dan Dual Serving</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Telusuri diagram kiri ke kanan (Tahap 01–06), sorot kotak merah Tahap 05 sebagai pembeda utama, lalu strip PR #1–#11 di bawah.</div>
       <div class="spoken-text">
-        <p>Untuk mewujudkan hipotesis tersebut, kami menyusun arsitektur <em>end-to-end</em> dalam enam tahap yang saling terhubung: mulai dari pengumpulan korpus sumber, pembersihan dan pembagian data terstratifikasi, pemformatan <em>ChatML</em>, pelatihan QLoRA 4-bit NF4, ekspor ke format GGUF berkalibrasi <code>imatrix</code>, hingga penyajian dan evaluasi melalui Ollama serta Gradio.</p>
-        <p>Kunci konsistensi proyek kami terletak pada batang konfigurasi di bawah diagram, yaitu berkas tunggal <code>configs/model_config.yaml</code>. Seluruh komponen—pipeline data, notebook pelatihan, unit test <code>pytest</code>, hingga antarmuka web—membaca <em>system prompt</em> EYD, konfigurasi LoRA <code>r=16</code> pada tujuh modul linear, dan parameter generasi <code>temperature=0.1</code> dari sumber tunggal yang sama.</p>
-        <p>Secara kolaborasi rekayasa perangkat lunak, seluruh pekerjaan dipecah ke dalam empat branch dan empat <em>Pull Request</em> yang semuanya telah digabungkan rapi ke branch <code>main</code> di GitHub.</p>
+        <p>Arsitektur kami berjalan dalam enam tahap terpadu di bawah satu konfigurasi tunggal <code>configs/model_config.yaml</code>: mulai dari korpus dan glosarium 143 entri, pembagian data <em>zero-leakage</em> beserta 40 sampel OOD, QLoRA 4-bit lokal, kuantisasi GGUF <code>imatrix</code>, lapisan pembeda <strong>RAG pre-grounding + Guardrail</strong> pada kotak merah, hingga <em>dual serving</em> Ollama lokal dan paket Docker Hugging Face Spaces publik.</p>
+        <p>Seluruh pekerjaan tim terorganisasi dalam branch dan Pull Request #1 hingga #11 yang tervalidasi penuh dengan <code>pytest</code> 17/17 lulus.</p>
       </div>
       <div class="handover-box"><strong>Transisi ke Pembicara 2:</strong> "Bagaimana detail kurasi dataset EYD, perbaikan iterasi eksperimen, hingga pelatihan QLoRA lokalnya akan dijelaskan oleh rekan saya, Muhammad Ragil. Silakan Ragil."</div>
     </article>
@@ -786,12 +784,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-04" target="_blank" rel="noopener">Lihat Slide 04 →</a>
       </div>
-      <h3 class="card-slide-title">Ekspansi 500 Seed EYD dan Filter Ketat CSUI Menghapus Noise Tanpa Data Leakage</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk baris total berwarna merah muda (<code>20 + 500 = 520</code>) pada tabel, lalu jelaskan 3 kotak ringkasan di bawah tabel.</div>
+      <h3 class="card-slide-title">520 Data EYD, 40 Sampel OOD Zero-Leakage, dan Glosarium 143 Entri</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk baris <code>ood_eval.jsonl</code> dan baris merah glosarium 143 entri di tabel, lalu 3 kotak validasi di bawah.</div>
       <div class="spoken-text">
-        <p>Terima kasih Ivander. Pada tahap data pipeline, tantangan pertama kami adalah ukuran seed awal repositori yang baru berisi 49 pasang kalimat. Kami memperkayanya secara kurasi manual hingga tepat <strong>500 pasang kalimat unik</strong> berstandar EYD V, mencakup singkatan chat klasik, slang 2024–2026 seperti <em>yapping</em> dan <em>fomo</em>, campur kode kerja/kuliah, serta pengulangan angka seperti <em>diam2</em>.</p>
-        <p>Saat mengaudit skrip <code>prepare_dataset.py</code> terhadap korpus <code>ir-nlp-csui</code>, kami menemukan bug parser pada sembilan blok komentar multi-baris karena garis pemisah <code>---</code> terbuang. Setelah parser diperbaiki, diperoleh 4.761 pasang valid, lalu kami terapkan filter EYD ketat untuk menolak iklan, <code>@mention</code>, dan target cakapan seperti <em>enggak</em> atau <em>banget</em> sehingga tepat 20 pasang paling bersih lolos.</p>
-        <p>Total 520 pasang dibagi terstratifikasi 80/10/10 menjadi 416 data latih, 52 validasi, dan 52 data uji dengan jaminan nol <em>overlap</em>, nol pemotongan token, dan seluruh 5 unit test <code>pytest</code> lolos.</p>
+        <p>Terima kasih Ivander. Selain 520 pasang <em>ChatML</em> terstratifikasi 80/10/10 (416 latih, 52 validasi, 52 uji) dari 500 seed modern dan 20 CSUI bersih hasil perbaikan parser <code>---</code>, kami menambahkan dua artefak kunci untuk menguji pembeda kami.</p>
+        <p>Pertama, benchmark <strong>OOD 40 sampel</strong> (<code>ood_eval.jsonl</code>) terbagi rata ke empat kategori—<em>slang_oov_2025</em> (nol kemunculan di data latih), <em>kampus_akademik</em>, <em>jebakan_guardrail</em>, dan <em>chat_real_codemix</em>. Kedua, glosarium hidup <code>eyd_slang_glossary.json</code> berisi <strong>143 entri</strong> yang mendukung penambahan istilah kustom saat <em>runtime</em>. Seluruh 17 pengujian unit <code>pytest</code> memastikan nol kebocoran data.</p>
       </div>
     </article>
 
@@ -805,11 +802,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-05" target="_blank" rel="noopener">Lihat Slide 05 →</a>
       </div>
-      <h3 class="card-slide-title">Iterasi v2 Memperbaiki Degradasi Gaya EYD dan Menjaga Bobot LoRA Lewat Imatrix</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Bandingkan kolom kiri (Eksperimen v1) dengan kolom kanan berbingkai merah (Eksperimen v2 Final) pada 4 aspek utama.</div>
+      <h3 class="card-slide-title">Lexical Pre-Grounding Menghindari Pergeseran Prompt pada Adapter 1,5B</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Bandingkan kolom kiri (System-Prompt RAG) dengan kolom kanan merah (Pre-Grounding OOV + Guardrail).</div>
       <div class="spoken-text">
-        <p>Kualitas model akhir tidak tercapai dalam sekali jalan, melainkan melalui dua iterasi eksperimen penuh. Pada eksperimen pertama atau v1, kami menggabungkan 407 pasangan CSUI dan 407 pasangan modern pada rasio 1 banding 1, melatihnya tiga epoch, lalu mengekspor ke GGUF <code>Q4_K_M</code> standar.</p>
-        <p>Hasil pengamatan kualitatif v1 mengungkap kendala penting: dominasi 50% gaya komentar CSUI menyeret keluaran model menjadi bahasa cakapan—masih muncul kata <em>"enggak"</em> dan huruf kecil tanpa titik. Di eksperimen v2, kami melakukan empat perbaikan strategis: menaikkan proporsi korpus EYD modern menjadi 96,2%, menurunkan <em>learning rate</em> kosinus menjadi <code>1,2e-4</code> selama empat epoch penuh, memilih <code>checkpoint-208</code> berdasarkan bukti evaluasi <code>test.jsonl</code>, serta menambahkan kalibrasi <code>llama-imatrix</code> memakai 24 <em>chunk</em> teks ChatML dari data latih agar bobot penting LoRA tidak terdistorsi saat dikuantisasi ke 4-bit.</p>
+        <p>Temuan rekayasa paling penting datang dari uji percontohan langsung di Ollama. Ketika aturan RAG kami sisipkan ke <em>system prompt</em> seperti pendekatan biasa di kiri, adapter QLoRA 1,5B justru mengalami <em>prompt-distribution shift</em>—kata <em>sempro</em> menghilang dan objek <code>km</code> berubah menjadi <em>kemarin</em>.</p>
+        <p>Solusi kami adalah strategi <strong><em>lexical pre-grounding</em> selektif</strong> (<code>oov_only</code>): <em>system prompt</em> tetap identik persis seperti saat pelatihan, sedangkan istilah OOV dan jebakan EYD dipadankan langsung di giliran <code>user</code> sebelum masuk ke model. Hasilnya kemudian diaudit <strong>Guardrail</strong> (EYD V, bilangan <em>sebelas</em>, pronomina, arah pinjam, halusinasi) dengan maksimal satu kali <em>guided retry</em> anti-regresi.</p>
       </div>
     </article>
 
@@ -850,12 +847,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-07" target="_blank" rel="noopener">Lihat Slide 07 →</a>
       </div>
-      <h3 class="card-slide-title">Model Fine-Tuned Melonjakkan ChrF++ 62,2% dan Memangkas Error Lebih dari Separuh</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Fokuskan sorotan ke tiga kartu KPI besar (<code>60,05</code>, <code>0,5011</code>, <code>0,3743</code>), lalu rujuk strip definisi metrik di bagian bawah.</div>
+      <h3 class="card-slide-title">Arsitektur Hibrida Meningkatkan ChrF++ dan Kesetiaan Semantik Tanpa Regresi In-Domain</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Sorot tiga KPI utama In-Domain (<code>61,49</code>, <code>0,8471</code>, <code>98,1%</code>) dan legenda metrik semantik MiniLM di bawah.</div>
       <div class="spoken-text">
-        <p>Terima kasih Ragil. Untuk memastikan objektivitas, kami mengevaluasi seluruh 52 sampel <em>held-out</em> <code>test.jsonl</code> yang belum pernah dilihat saat pelatihan menggunakan skrip resmi <code>tests/evaluate_models.py</code> langsung melalui API Ollama lokal.</p>
-        <p>Hasilnya menunjukkan lonjakan performa yang sangat konsisten di ketiga metrik utama. Pertama, skor <strong>ChrF++</strong> meningkat tajam dari 37,03 pada model dasar <code>qwen2.5:1.5b</code> menjadi <strong>60,05</strong> pada <code>qwen2.5-gaul-ft</code>—naik 23,02 poin atau 62,2% secara relatif. Kami memilih ChrF++ karena metrik berbasis <em>n-gram</em> karakter dan bigram kata ini paling peka terhadap morfologi imbuhan bahasa Indonesia.</p>
-        <p>Kedua, tingkat kesalahan kata atau <strong>WER</strong> turun 52% dari 1,0443 menjadi <strong>0,5011</strong>, dan kesalahan karakter <strong>CER</strong> turun 51,6% dari 0,7737 menjadi <strong>0,3743</strong>. Pengujian konsistensi dengan opsi eksplisit <code>temperature=0.1</code> pun selaras dengan skor puncak 60,62.</p>
+        <p>Terima kasih Ragil. Pada evaluasi ablasi 4-konfigurasi di Ollama lokal untuk 52 sampel <em>in-domain</em> <code>test.jsonl</code> (<code>temp=0.1</code>), arsitektur hibrida terbukti tidak menimbulkan regresi sama sekali.</p>
+        <p>Skor <strong>ChrF++</strong> naik ke <strong>61,49</strong> (+22,09 di atas Base 39,40 dan +3,47 di atas QLoRA murni 58,02). <strong>Semantic Similarity</strong> memakai <code>paraphrase-multilingual-MiniLM-L12-v2</code> mencapai <strong>0,8471</strong>, sedangkan <strong>Guardrail Pass Rate</strong> menyentuh <strong>98,1%</strong> dengan WER turun ke 0,5166 dan latensi rata-rata hanya 0,29 detik per kalimat.</p>
       </div>
     </article>
 
@@ -869,11 +865,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-08" target="_blank" rel="noopener">Lihat Slide 08 →</a>
       </div>
-      <h3 class="card-slide-title">Kalibrasi Imatrix Menjaga Presisi GGUF 940 MB Tetap Melampaui Bobot PyTorch NF4</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Urutkan pandangan dari batang bawah ke batang merah puncak pada grafik kiri (7 konfigurasi), lalu tunjuk penurunan batang kanan (WER &amp; CER).</div>
+      <h3 class="card-slide-title">Arsitektur Hibrida Melonjak +17,29 ChrF++ pada Slang OOV dan Jebakan EYD</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk batang merah puncak Hybrid di grafik kiri (OOD 72,73 vs QLoRA 55,44) lalu lompatan kategori di grafik kanan.</div>
       <div class="spoken-text">
-        <p>Slide ini merangkum studi ablasi kami pada tujuh konfigurasi uji untuk memvalidasi setiap keputusan teknis yang diambil pada tahap pelatihan dan ekspor. Pada grafik batang horizontal di kiri, model dasar baik di PyTorch maupun Ollama berada di kisaran ChrF++ 36 hingga 37.</p>
-        <p>Ketika kami mengekspor <code>checkpoint-104</code> tanpa kalibrasi <code>imatrix</code>, skor memang naik ke 56,40. Namun, beralih ke <code>checkpoint-208</code> dalam PyTorch NF4 memberi tambahan +2,40 poin menjadi 58,80. Temuan paling menggembirakan muncul saat proses kuantisasi ke GGUF <code>Q4_K_M</code> berukuran 940,4 MB: dengan kalibrasi <code>llama-imatrix</code> berbahasa Indonesia, model tidak mengalami penurunan kualitas sama sekali—justru menembus 59,05 di <code>llama-server</code> dan <strong>60,05</strong> hingga <strong>60,62</strong> di Ollama. Grafik di sisi kanan mengonfirmasi penurunan WER dan CER melampaui 51%.</p>
+        <p>Bukti terkuat diferensiasi proyek terlihat pada 40 sampel <strong>OOD bebas kebocoran data</strong>. Saat model QLoRA murni hanya mencatat ChrF++ 55,44 dan <em>Semantic Similarity</em> 0,7814, arsitektur hibrida melonjak menjadi <strong>ChrF++ 72,73</strong> (+17,29 poin di atas QLoRA; +41,28 di atas Base), <strong>Semantic Similarity 0,9098</strong>, WER 0,4040, dan Guardrail Pass naik dari 82,5% ke <strong>95,0%</strong>.</p>
+        <p>Grafik kanan menunjukkan kenaikan besar di setiap kategori: <em>kampus_akademik</em> melonjak +31,45 ChrF++ ke 81,68 (Pass 100%), <em>slang_oov_2025</em> naik +17,30 ke 63,27 (Pass 100%), dan <em>jebakan_guardrail</em> melonjak dari 50% menjadi 90% Pass—semuanya hanya dengan tambahan latensi <strong>0,04 detik</strong> per kalimat.</p>
       </div>
     </article>
 
@@ -887,12 +883,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-09" target="_blank" rel="noopener">Lihat Slide 09 →</a>
       </div>
-      <h3 class="card-slide-title">Uji Kualitatif Membuktikan Konsistensi EYD Lintas Ragam Bahasa Digital</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Baca berpasangan kolom Base vs kolom merah Fine-Tuned pada baris 1 (<em>gpp/nnti</em>), baris 2 (<em>yapping</em>), dan baris 3 (<em>loker remote legit</em>).</div>
+      <h3 class="card-slide-title">Pre-Grounding RAG dan Guardrail Memperbaiki Halusinasi OOV serta Jebakan EYD</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Baca berpasangan kolom QLoRA Murni vs kolom merah Hybrid pada baris <code>ood-03</code>, <code>ood-18</code>, <code>ood-26</code>, dan <code>ood-27</code>.</div>
       <div class="spoken-text">
-        <p>Angka metrik tinggi tentu harus dikonfirmasi oleh keterbacaan nyata. Tabel ini memperlihatkan perbandingan langsung antara <code>qwen2.5:1.5b</code> dan <code>qwen2.5-gaul-ft</code> pada empat kategori ragam bahasa melalui API Ollama.</p>
-        <p>Pada kategori singkatan klasik <em>"gpp, nnti aja kita bahas dgn tim"</em>, model dasar membiarkan singkatan utuh tanpa tanda baca, sedangkan model kami mengubahnya menjadi <em>"Tidak apa-apa, nanti saja kita berbincang dengan tim."</em> lengkap dengan kapitalisasi dan titik. Pada slang Gen-Z <em>"dia yapping mulu dari tadi"</em>, model dasar salah menafsirkan menjadi <em>"yapping luaran"</em>, sementara model fine-tuned tepat menangkap maknanya sebagai <em>"Dia terus-terusan berbicara sejak tadi."</em></p>
-        <p>Begitu pula pada campur kode <em>"info loker remote yg legit dong buat fresh graduate"</em> dan uji <em>held-out</em>, seluruh istilah asing dan singkatan berhasil dipadankan ke bahasa Indonesia baku yang natural.</p>
+        <p>Tabel ini memperlihatkan contoh nyata perbaikan atas kegagalan model QLoRA murni. Pada <code>ood-03</code>, kata <em>salfok</em> sempat dibalik maknanya menjadi <em>sepenuhnya fokus</em>; pre-grounding RAG langsung memperbaikinya menjadi <em>salah fokus</em> dengan lonjakan semantik +0,7140.</p>
+        <p>Pada <code>ood-18</code>, model murni berhalusinasi menafsirkan UKM robotika sebagai <em>ujian matematika kelas menengah</em>, sedangkan sistem hibrida akurat menyebut <em>unit kegiatan mahasiswa</em> dan <em>satuan kredit semester</em>. Di <code>ood-26</code> dan <code>ood-27</code>, Guardrail menormalisasi <em>sekedar/praktek/satu belas</em> ke EYD V baku sekaligus menangkap halusinasi <em>menelepon</em> dan memperbaikinya lewat <em>guided retry</em>.</p>
       </div>
       <div class="handover-box"><strong>Transisi ke Pembicara 4:</strong> "Selanjutnya, bagaimana proses integrasi deployment ke Ollama dan Gradio, analisis keterbatasan model, serta kesimpulan proyek akan disampaikan oleh Ahmad Rifqy Khalid. Silakan Rifqy."</div>
     </article>
@@ -915,12 +910,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-10" target="_blank" rel="noopener">Lihat Slide 10 →</a>
       </div>
-      <h3 class="card-slide-title">Templat ChatML Qwen 2.5 pada Ollama dan Gradio 6.x Menghadirkan Inferensi Sub-Detik</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk tangkapan layar UI Gradio di kiri, bukti PowerShell di kanan atas, dan 3 kotak metrik kecil (<code>0,29–0,49 s</code>, <code>940,4 MB</code>, <code>ChatML Fix</code>).</div>
+      <h3 class="card-slide-title">Antarmuka Gradio 4-Tab dan Paket Docker Siap Diakses Secara Lokal &amp; Publik</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk tangkapan layar Gradio 4-tab di kiri (badge <code>PASS 100/100</code> + diff), lalu 3 kotak kanan (4 Tab, Docker HF Spaces, <code>--share</code>).</div>
       <div class="spoken-text">
-        <p>Terima kasih Silmi. Pada tahap deployment lokal, kami menemukan kendala teknis yang sangat krusial saat pertama kali mengimpor berkas GGUF ke Ollama: tanpa blok <code>TEMPLATE</code> eksplisit, Ollama jatuh ke format prompt polos sehingga token <em>ChatML</em> yang dipelajari saat QLoRA tidak aktif.</p>
-        <p>Kami memperbaikinya di <code>deployment/Modelfile</code> dengan menambahkan templat resmi <em>ChatML</em> Qwen 2.5 beserta <em>stop token</em> <code>&lt;|im_start|&gt;</code> dan <code>&lt;|im_end|&gt;</code> serta parameter generasi dari <code>model_config.yaml</code>. Di sisi antarmuka, <code>deployment/app.py</code> diperbarui ke standar Gradio 6.x sehingga pengguna dapat membandingkan keluaran Base dan Fine-Tuned secara berdampingan sekaligus melihat latensi tiap model.</p>
-        <p>Seperti tampak pada tangkapan layar lokal di port 7860 dan verifikasi terminal di sisi kanan, aplikasi berjalan dengan nol galat konsol, latensi interaktif sub-detik <strong>0,29 hingga 0,49 detik</strong> pada RTX 2050, dan seluruh 5 unit test <code>pytest</code> lolos.</p>
+        <p>Terima kasih Silmi. Antarmuka <code>deployment/app.py</code> kini kami tingkatkan ke <strong>Gradio 6.x empat tab</strong>: tab Normalisasi Hibrida lengkap dengan visual <em>diff</em> dan tiga pilihan register, tab Dynamic RAG Glosarium untuk menambah slang baru <em>live</em> tanpa <em>re-training</em>, tab Batch CSV/TXT hingga 100 baris, dan tab Ringkasan Benchmark.</p>
+        <p>Selain backend Ollama lokal yang berjalan dengan nol galat konsol dan <strong>17/17 <code>pytest</code> PASS</strong>, kami juga menyediakan paket deployment publik berbasis <strong>Docker Hugging Face Spaces</strong> di <code>deployment/hf_space/</code> lengkap dengan skrip publikasi satu perintah, opsi cepat <code>--share</code>, dan tautan publik model GGUF di Google Drive.</p>
       </div>
     </article>
 
@@ -934,12 +928,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-11" target="_blank" rel="noopener">Lihat Slide 11 →</a>
       </div>
-      <h3 class="card-slide-title">Analisis Kesalahan Mengungkap Tiga Batasan Model 1,5B dan Peta Jalan Iterasi</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk 3 pola keterbatasan di kartu putih kiri, lalu hubungkan satu per satu ke rekomendasi R1–R3 di kartu kanan.</div>
+      <h3 class="card-slide-title">Audit Metodologis Mengungkap Keterbatasan Tersisa dan Peta Jalan Iterasi v3</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Tunjuk 3 catatan jujur di kiri (seleksi epoch, domain data, kasus <code>ood-22</code>), lalu hubungkan ke R1–R3 di kanan.</div>
       <div class="spoken-text">
-        <p>Sebagai bentuk evaluasi yang jujur dan ilmiah, inspeksi manual kami terhadap seluruh hasil uji tetap mengidentifikasi tiga pola keterbatasan yang wajar bagi model ringkas 1,5 miliar parameter dengan 416 data latih.</p>
-        <p>Pertama, pada kalimat singkat yang sangat padat singkatan seperti <em>"sy udh ngisi kuesioner penelitian km"</em>, objek <code>km</code> sempat bergeser menjadi <em>saya</em>. Kedua, ketika satu kalimat menumpuk tiga atau lebih slang asing sekaligus—seperti <em>red flag</em>, <em>jujurly</em>, dan <em>fomo</em>—model sesekali melakukan <em>over-paraphrasing</em>. Ketiga, pada penulisan pukul belasan seperti <em>"jam 11 siang"</em>, model sempat menuliskan <em>"pukul satu belas siang"</em>.</p>
-        <p>Temuan ini langsung kami petakan menjadi tiga rekomendasi iterasi v3: memperluas korpus paralel ke 1.500 hingga 3.000 pasang dengan fokus pronomina dan bilangan jam, menguji model dasar <code>Qwen2.5-3B-Instruct</code> memakai notebook Colab T4 yang sudah siap, serta melibatkan evaluasi manusia buta berskala Likert.</p>
+        <p>Sebagai bentuk transparansi ilmiah sesuai <code>docs/evaluation_notes.md</code>, kami tetap mencatat tiga keterbatasan tersisa. Pertama, pemilihan checkpoint Epoch 4 didasarkan pada uji <code>test</code> sedangkan <code>val_loss</code> terendah ada di step 104. Kedua, 50/52 sampel <em>in-domain</em> berasal dari seed kurasi, walau kini sudah dilengkapi 40 sampel OOD. Ketiga, pada kasus sulit seperti <code>ood-22</code>, arah kata kerja <em>pinjam</em> masih membutuhkan tambahan data latih.</p>
+        <p>Peta jalan v3 mencakup perluasan ke 1.500–3.000 pasang chat nyata teranonimisasi, skalasi model ke <code>Qwen2.5-3B</code>, serta penilaian manusia buta berskala Likert untuk melengkapi metrik semantik MiniLM.</p>
       </div>
     </article>
 
@@ -953,12 +946,11 @@
         </div>
         <a class="slide-link" href="index.html#slide-12" target="_blank" rel="noopener">Lihat Slide 12 →</a>
       </div>
-      <h3 class="card-slide-title">Sistem Normalisasi Lokal Tervalidasi Penuh dan Siap Direplikasi Melalui Repositori Tim</h3>
-      <div class="cue-box"><strong>Cue Layar:</strong> Sapukan pandangan pada empat kartu metrik puncak (<code>60,05</code>, <code>-52,0%</code>, <code>1,61 GB</code>, <code>940,4 MB</code>) dan kotak akses repositori GitHub + Laporan MiKTeX.</div>
+      <h3 class="card-slide-title">Sistem Hibrida Tervalidasi Penuh dengan Paket Replikasi &amp; Deployment Publik</h3>
+      <div class="cue-box"><strong>Cue Layar:</strong> Sapukan pandangan pada empat kartu puncak (<code>72,73</code>, <code>61,49</code>, <code>95–98%</code>, <code>17/17</code>) dan tautan GitHub + HF Spaces.</div>
       <div class="spoken-text">
-        <p>Sebagai penutup, seluruh tujuan proyek normalisasi bahasa gaul ke bahasa Indonesia baku EYD V telah tercapai dan tervalidasi penuh dari hulu ke hilir. Model <code>qwen2.5-gaul-ft</code> berhasil meningkatkan skor ChrF++ menjadi <strong>60,05</strong> atau naik 62,2%, memangkas WER sebesar <strong>52%</strong> dan CER sebesar <strong>51,6%</strong>, dilatih secara lokal dengan puncak VRAM hanya <strong>1,61 GB</strong>, serta dikemas ke berkas GGUF <strong>940,4 MB</strong> yang responsif di bawah setengah detik.</p>
-        <p>Seluruh kode sumber, riwayat Pull Request tim, laporan akhir PDF 29 halaman hasil kompilasi MiKTeX, serta tautan berkas GGUF tersedia terbuka di repositori GitHub kami agar mudah direplikasi.</p>
-        <p>Demikian presentasi dari kelompok kami. Terima kasih atas perhatian Bapak dosen dan rekan-rekan sekalian; selanjutnya kami persilakan apabila ada pertanyaan atau masukan.</p>
+        <p>Sebagai penutup, arsitektur hibrida QLoRA + Dynamic RAG + Guardrail berhasil membedakan proyek kami dari normalisator generik sekaligus menutup kebutuhan deployment publik: skor ChrF++ OOD mencapai <strong>72,73</strong> (+17,29 di atas QLoRA murni), In-Domain <strong>61,49</strong>, Guardrail Pass <strong>95 hingga 98,1%</strong> dengan tambahan latensi hanya 0,04 detik, serta seluruh <strong>17/17 unit test <code>pytest</code></strong> lulus.</p>
+        <p>Seluruh kode sumber, riwayat PR #1–#11, laporan akhir PDF MiKTeX, deck presentasi PDF, tautan model Drive, dan paket Docker Hugging Face Spaces siap diakses di repositori GitHub kami. Terima kasih atas perhatian Bapak dosen dan rekan-rekan sekalian; silakan ajukan pertanyaan.</p>
       </div>
     </article>
 

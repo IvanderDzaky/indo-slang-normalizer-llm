@@ -18,3 +18,15 @@ generation:
   temperature: 0.1
   top_p: 0.9
   max_new_tokens: 128
+hybrid:
+  glossary_path: "data/glossary/eyd_slang_glossary.json"
+  rag_mode_ft: "oov_only"
+  rag_mode_base: "all"
+  rag_strategy_ft: "pre_ground"
+  rag_strategy_base: "system_prompt"
+  rag_top_k: 6
+  rag_fuzzy_threshold: 0.78
+  guardrail_max_retries: 1
+  guardrail_retry_temperature: 0.05
+  semantic_model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  default_register: "eyd_standar"

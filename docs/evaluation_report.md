@@ -113,3 +113,54 @@ Meskipun fine-tuning memberikan lonjakan besar dibanding base model, evaluasi ma
 ## 7. Kesimpulan
 
 Seluruh tujuan proyek **Normalisasi Bahasa Gaul ke Bahasa Indonesia Baku** telah tercapai dan terverifikasi secara menyeluruh dari hulu ke hilir (*data pipeline → QLoRA 4-bit fine-tuning → GGUF `Q4_K_M` + `imatrix` → Ollama lokal → UI Gradio → evaluasi kuantitatif & kualitatif*). Model `qwen2.5-gaul-ft` secara konsisten mengungguli model dasar `qwen2.5:1.5b` (**ChrF++ `60.05` vs `37.03`**, **WER `0.5011` vs `1.0443`**, **CER `0.3743` vs `0.7737`**) dan layak digunakan sebagai purwarupa normalisator bahasa Indonesia lokal yang ringan (~940 MB) serta berjalan cepat tanpa ketergantungan API eksternal.
+
+---
+
+## 8. Evaluasi Arsitektur Hibrida (Diferensiasi: QLoRA + Dynamic RAG + Guardrail)
+
+Sebagai pembeda utama dari normalisasi bahasa gaul generik sekaligus menutup tiga keterbatasan pada Bagian 5, proyek ditingkatkan menjadi **arsitektur hibrida tiga lapis**: (1) `qwen2.5-gaul-ft` (`Q4_K_M + imatrix`), (2) **Dynamic Slang-EYD V RAG** (`data/glossary/eyd_slang_glossary.json`, 143 entri + input kustom *zero-retrain*) berstrategi ***lexical pre-grounding*** selektif (`oov_only`) agar *system prompt* pelatihan tidak bergeser, dan (3) **Guardrail pasca-generasi** (EYD V, bilangan `sebelas`, pronomina, arah permintaan `meminjam`/`meminjamkan`, anti-halusinasi + *guided retry* 1x).
+
+Evaluasi ablasi 4-konfigurasi dijalankan via `python tests/evaluate_hybrid.py` pada Ollama lokal (`temperature=0.1, top_p=0.9, num_predict=128`) dengan metrik **Semantic Similarity** (`sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`). Seluruh data mentah tersimpan di `docs/benchmarks/hybrid_ablation_results.json`.
+
+### 8.1 Hasil Ablasi 4-Konfigurasi: In-Domain (`test.jsonl`, 52 Sampel)
+
+| Konfigurasi | ChrF++ (↑) | WER (↓) | CER (↓) | Semantic Sim (↑) | Guardrail Pass | Latensi (dtk) |
+|---|---:|---:|---:|---:|---:|---:|
+| Base (`qwen2.5:1.5b`) | `39.40` | `0.8958` | `0.6105` | `0.7323` | `75.0%` | `0.31` |
+| Base + Dynamic RAG (`all`, system) | `40.29` | `0.9512` | `0.6983` | `0.7521` | `67.3%` | `0.30` |
+| QLoRA (`qwen2.5-gaul-ft`) | `58.02` | `0.5322` | `0.3972` | `0.8396` | `96.2%` | `0.28` |
+| **Hybrid (`QLoRA + RAG + Guardrail`)** | **`61.49`** | **`0.5166`** | `0.3985` | **`0.8471`** | **`98.1%`** | **`0.29`** |
+
+### 8.2 Hasil Ablasi 4-Konfigurasi: OOD Zero-Leakage (`ood_eval.jsonl`, 40 Sampel)
+
+| Konfigurasi | ChrF++ (↑) | WER (↓) | CER (↓) | Semantic Sim (↑) | Guardrail Pass | Latensi (dtk) |
+|---|---:|---:|---:|---:|---:|---:|
+| Base (`qwen2.5:1.5b`) | `31.45` | `0.8055` | `0.5380` | `0.6697` | `72.5%` | `0.23` |
+| Base + Dynamic RAG (`all`, system) | `51.60` | `0.5511` | `0.3405` | `0.8385` | `45.0%` | `0.23` |
+| QLoRA (`qwen2.5-gaul-ft`) | `55.44` | `0.5636` | `0.4172` | `0.7814` | `82.5%` | `0.29` |
+| **Hybrid (`QLoRA + RAG + Guardrail`)** | **`72.73`** | **`0.4040`** | **`0.2846`** | **`0.9098`** | **`95.0%`** | **`0.33`** |
+
+**Temuan Kunci:** Arsitektur Hibrida tidak menurunkan performa *in-domain* (**+3,47 ChrF++**, **98,1% Guardrail Pass**) dan melonjak tajam pada data **OOD slang baru & jebakan EYD** (**+17,29 ChrF++** dan **+0,1284 Semantic Similarity** dibanding QLoRA murni; **+41,28 ChrF++** dibanding Base) dengan tambahan latensi hanya **`0,04` detik/kalimat**.
+
+### 8.3 Rincian Per Kategori OOD (`n = 10` / Kategori)
+
+| Kategori OOD | QLoRA ChrF++ / Sem / Pass | **Hybrid ChrF++ / Sem / Pass** | Delta ChrF++ |
+|---|---|---|---:|
+| `slang_oov_2025` (0 kemunculan di `train`) | `45.97` / `0.6400` / `90.0%` | **`63.27` / `0.8758` / `100.0%`** | **`+17.30`** |
+| `kampus_akademik` | `50.23` / `0.7875` / `100.0%` | **`81.68` / `0.9463` / `100.0%`** | **`+31.45`** |
+| `chat_real_codemix` | `56.72` / `0.7698` / `90.0%` | **`71.80` / `0.9063` / `90.0%`** | **`+15.08`** |
+| `jebakan_guardrail` | `70.28` / `0.9285` / `50.0%` | **`72.41` / `0.9110` / `90.0%`** | **`+2.13` (+40 pp Pass)** |
+
+![Perbandingan Ablasi 4-Konfigurasi In-Domain vs OOD](assets/hybrid_ablation_ood.png)
+
+![Lonjakan Kinerja Per Kategori OOD](assets/ood_category_breakdown.png)
+
+### 8.4 Contoh Perbaikan Nyata: QLoRA Murni vs Arsitektur Hibrida
+
+| ID | Input Informal | `qwen2.5-gaul-ft` (Murni) | **Hybrid (`RAG + Guardrail`)** | Mekanisme |
+|---|---|---|---|---|
+| `ood-03` | `gw salfok sm desain slide presentasi km` | *Saya sepenuhnya fokus pada membuat desain presentasi kelas.* (makna terbalik) | **Saya salah fokus dengan desain poster presentasi Anda.** | Pre-grounding `salfok`, `km` (+0,7140 Sem) |
+| `ood-10` | `gw lg bokek jd blm bs checkout barang preloved itu` | *Saya sedang berpergian belanja untuk memastikan belum bisa melakukan pembayaran...* | **Saya sedang tidak memiliki uang sehingga belum dapat menyelesaikan pembelian barang bekas terawat.** | Pre-grounding `bokek`, `checkout`, `preloved` (+0,3946 Sem) |
+| `ood-18` | `klo ikut ukm robotika, beban sks msh aman ga?` | *...ujian matematika kelas menengah pertama (UKM)...* (halusinasi) | **Jika tergabung dalam unit kegiatan mahasiswa robotika, apakah beban satuan kredit semester masih aman?** | Pre-grounding `ukm`, `sks` (+0,3226 Sem) |
+| `ood-26` | `sekedar info, jadwal praktek lab pindah jam 11` | *Sekedar informasi, jadwal praktek... pukul satu belas.* | **Sekadar informasi, jadwal praktik laboratorium berpindah pada pukul sebelas.** | Guardrail EYD V + `satu belas → sebelas` |
+| `ood-27` | `dia nge-ghosting gw padahal kemaren udah janji diskusi` | *Dia berhenti menelepon saya tanpa menyebut alasan...* | **Dia tidak menghubungi saya lagi karena kemarin sudah berjanji untuk bertukar pikiran.** | Guardrail `hallucination_detail` + *guided retry* diterima |
